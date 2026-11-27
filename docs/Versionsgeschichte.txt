@@ -1,0 +1,260 @@
+Versionsgeschichte
+==================
+
+Version 1.0.0 (27.11.2026)
+--------------------------
+- Erste Veröffentlichung auf GitHub: https://github.com/grybyx/SFRLD-Access
+- Die Mod-Sprache richtet sich ab der allerersten Ansage nach der Anzeigesprache von
+  Windows, bis das Spiel seine Sprache kennt. Außerhalb Deutschlands ist das
+  Einrichtungsmenü also englisch.
+- mod_install.bat, mod_uninstall.bat und das neue mod_collect_data.bat sprechen und
+  schreiben in der Windows-Sprache. Deinstallieren fragt bei deutschem Windows mit J/N,
+  sonst mit Y/N.
+- Neuer Aufbau: Inhalt des Ordners GameFolder in den Spielordner kopieren. Quellcode in
+  BepInEx\plugins\SkyForceAccess\src, Bauprotokoll in build_log.txt. mod_install.bat räumt
+  Dateien älterer Versionen auf (Quellcode, Mod_bauen.bat, SkyForceAccess_Daten_sammeln).
+- Endgegner: Verliert er mehrere Viertel auf einmal (Megabombe), kommt nur der letzte Stand.
+- Levelauswahl: keine reine Zahlenansage ("02. 01") mehr direkt nach dem Öffnen.
+- Navigator-Auswahl sagt nicht mehr "Leuchtendes Flugzeug: leuchtendes Flugzeug, ...".
+- Lizenz: GNU AGPL v3.0.
+
+Version 0.9.2
+-------------
+- Autopilot beim Navigator (Mod-Menü, Erleichterungen, standardmäßig an):
+  Bestätigst du den Navigator (L3 kurz oder Umschalt+F8), fliegt das Schiff selbst
+  zum gewählten Ziel. Bei einem Astronauten bleibt es über ihm, bis er gerettet ist.
+  Bei leuchtenden Flugzeugen richtet es sich darunter aus, schießen musst du selbst.
+  Kommt der Astronaut erst noch von oben, fährt das Schiff schon zur richtigen Seite.
+  Bewegst du den linken Stick, das Steuerkreuz oder die Pfeiltasten, steuerst du
+  sofort wieder selbst; lässt du los, fliegt der Autopilot weiter. Ist das Ziel erreicht
+  oder die Navigation abgebrochen (L3 lang halten), gibt er die Steuerung zurück.
+  Bisher hat der Navigator nur mit Tönen geführt, gelenkt hat er nie.
+- "Führe zum Nächster Astronaut kommt von oben" heißt jetzt richtig
+  "Führe zum nächsten Astronauten. Er kommt von oben, rechts."
+- Sterne, die der Magnet schon zum Schiff zieht, werden nicht mehr gepeilt
+  (der Peilton sprang dadurch hin und her).
+
+Version 0.9.1
+-------------
+- Installieren und Entfernen direkt im Spielordner:
+    mod_install.bat     baut und installiert den Mod (nach jedem Update einmal starten)
+    mod_uninstall.bat   entfernt den Mod wieder, nach einer Rückfrage (J oder N)
+  Die alte Datei Mod_bauen.bat im Ordner BepInEx\plugins\SkyForceAccess wird von
+  mod_install.bat automatisch gelöscht.
+- Erleichterungen: Neuer Eintrag "Abgefangene Treffer zählen für Missionen" (an).
+  Im letzten Test galt mit "unverwundbar" die Mission "Überlebe unverletzt" als erfüllt
+  und es gab den Bonus "Keine Beschädigung", obwohl du getroffen wurdest. Jetzt meldet
+  der Mod abgefangene Treffer trotzdem ans Spiel, die Wertung ist dann ehrlich.
+  Wer das nicht will, schaltet den Eintrag aus.
+- Levelauswahl: Beim Öffnen fehlte der Name des Levels (", geschafft, 1 Medaille").
+  Jetzt immer "Stufe 1, Rekord 35450, geschafft, 1 Medaille".
+- Dauer-Peiltöne: Sind "Sterne einbeziehen" an, lenken Sterne nicht mehr von
+  Astronauten, Powerups und leuchtenden Flugzeugen ab. Sterne werden nur gepeilt,
+  wenn nichts Wichtigeres im Bild ist.
+- Navigator: "Astronaut: Astronaut rechts unten" heißt jetzt nur noch
+  "Astronaut rechts unten". RB im Hangar und in anderen Menüs löst keine
+  Navigator-Ansage mehr aus.
+- Auswertung: "1/10" wird als "1 von 10" gesprochen, "x2" als "2 mal".
+- Das Mod-Menü nach einem Update hängt sich an die Startansage an, statt sie
+  abzuschneiden.
+
+Version 0.9.0
+-------------
+Diese Version übernimmt vieles aus dem neuen Leitfaden für Zugänglichkeits-Mods.
+
+- Das Mod-Menü hat jetzt Untermenüs: Sprache und Stimme, Vorlesen, Peiltöne und
+  Navigator, Ansagen und Töne im Flug, Töne und Lautstärke, Controller, Erleichterungen,
+  Erweitert. Danach "Donation", "Accessibility Mods by Grybyx", Speichern, Verwerfen.
+  Eingabe oder A öffnet ein Untermenü, B oder Rücktaste geht eine Ebene zurück,
+  auf der Hauptebene verwirft B. F11 oder Start speichert überall.
+  Nach diesem Update öffnet sich das Menü einmal von selbst und sagt, was neu ist.
+- Neu: Erleichterungen (standardmäßig aus):
+  * Schutz vor Schaden: aus, halber Schaden oder unverwundbar. Bei "unverwundbar" kommt bei
+    einem Treffer trotzdem ein kurzer Ton, damit du merkst, dass du getroffen wurdest.
+  * Spielgeschwindigkeit 50 bis 100 Prozent, nur im Level, Menüs bleiben normal.
+  Ist eine Erleichterung an, sagt der Mod das beim Levelstart und in F5.
+- Neu: Rand-Rauschen (an). Drückst du in eine Richtung und das Schiff kommt nicht weiter,
+  weil es am Bildschirmrand steht, rauscht es kurz von dieser Seite. Oben hell, unten dumpf.
+- Neu: Ton bei Abschuss (aus). Kurzer fallender Dreiton von der Seite des Gegners.
+- Töne lernen: Gehört zu einem Menüeintrag ein Ton, spielt das Menü ihn nach der Ansage vor.
+  Unter "Töne und Lautstärke" gibt es außerdem "Alle Töne vorspielen": jeder Ton des Mods
+  mit einem Satz Erklärung.
+- Neu: Stick-Knopf zum Stoppen der Sprache, wählbar unter Controller (standardmäßig aus).
+  Strg stoppt die Sprache jetzt auch im Mod-Menü und wird zusätzlich direkt bei Windows
+  abgefragt, damit es auch mit laufendem JAWS ankommt.
+- Sprache: Spielsprachen außer Deutsch bekommen englische Mod-Texte. Solange das Spiel
+  seine Sprache noch nicht kennt, gilt die Sprache von Windows. Fehlt eine Stimme für die
+  Sprache, sagt der Mod das. Im Menü gibt es nur noch einen Eintrag "Stimme für Deutsch"
+  bzw. "Voice for English", je nachdem, welche Sprache der Mod gerade spricht.
+- Neu: "Spiel leiser bei Tönen" (aus), getrennt von "Spiel leiser bei Ansagen".
+- Controller-Tasten werden im Menü auch mit PlayStation-Namen genannt (L1, R1, L3, R3).
+  Haben zwei Mod-Funktionen denselben Knopf, warnt das Menü.
+- Die Daten-ZIP trägt jetzt Datum und Uhrzeit im Namen und nimmt Absturzberichte mit.
+
+Version 0.8.1
+-------------
+- Navigator: Ein Astronaut, der gerade oben ins Bild kommt, gilt nicht mehr als "verloren".
+  Verloren ist ein Ziel nur noch, wenn es unten oder seitlich aus dem Bild ist.
+- Nach "Level geschafft" werden die verfehlten Missionen nicht mehr einzeln aufgezählt.
+- Die Levelauswertung wird nur noch einmal vorgelesen, wenn alle Zahlen feststehen.
+- Das Ergebnisfenster am Levelende heißt jetzt "Ergebnis" statt "Spiel vorbei".
+- Die Umstellung der Controller-Belegung wird gespeichert und nicht bei jedem Start wiederholt.
+
+Version 0.8.0
+-------------
+- Genauerer Navigator:
+  * Er rechnet jetzt mit, wohin sich das Ziel bewegt (Astronauten wandern mit dem Boden nach
+    unten, Powerups fallen). Der Führungston zeigt dorthin, wo das Ziel in gut einer
+    Drittelsekunde sein wird. So kommst du nicht mehr zu spät an.
+  * Die Töne kommen schneller hintereinander (alle 0,1 bis 0,4 Sekunden statt bis 0,55).
+  * Steht das Ziel seitlich richtig, kommt der Ton genau aus der Mitte. Du korrigierst also
+    nur so lange, bis der Ton mittig ist.
+  * Der helle Doppelton "genau drauf" kommt nur noch, wenn es jetzt UND gleich passt.
+  * Während die Rettung läuft, führt der Navigator schon wieder, sobald du zum Rand des
+    Rettungsbereichs driftest, nicht erst, wenn die Rettung abreißt.
+- Controller: LB löst im Spiel tatsächlich auch Fury aus (siebenmal im Protokoll). Deshalb
+  wählt jetzt nur noch RB das Navigator-Ziel, reihum: Astronaut, leuchtendes Flugzeug,
+  Powerup. Die Belegung wird beim ersten Start umgestellt.
+- Belegung des Spiels laut Protokoll: A Feuer, Y Laser, X Energieschild, B Megabombe,
+  LT (mit A) Aufladen (Fury), auch LB löst Fury aus.
+
+Version 0.7.1
+-------------
+- Im Mod-Menü unter "Controller: Navigator-Ziel wählen mit" gibt es zusätzlich die
+  View-Taste (die kleine Taste links neben der Xbox-Taste, früher "Back" oder "Select").
+  Jeder Druck schaltet reihum zum nächsten Navigator-Ziel. Ob das Spiel diese Taste selbst
+  benutzt, ist noch offen: Im Spiel öffnet die Aktion "Zurück" während des Fluges das
+  Pausenmenü. Falls die View-Taste diese Aktion ist, meldet der Mod den Konflikt.
+- Das Protokoll schreibt jetzt lesbar mit, welche Taste welche Spiel-Aktion auslöst
+  (zum Beispiel "Spiel-Aktion Laser bei Controller-Tasten X").
+
+Version 0.7.0
+-------------
+- Neuer Führungston im Navigator, ohne dass man sich eine Tonhöhe merken muss:
+    Stereo                     Seite: Ton links = nach links lenken, rechts = nach rechts
+    Gleitton nach oben         höher fliegen
+    Gleitton nach unten        tiefer fliegen (je stärker der Gleiter, desto weiter)
+    gerader Ton                Höhe stimmt, nur noch seitlich korrigieren
+    heller Doppelton           genau drauf
+    schneller                  näher
+  Beim leuchtenden Flugzeug heißt "gerader Ton": es ist irgendwo über dir, du musst nur
+  noch seitlich drunter. Zum Anhören: Umschalt+F6, die letzten beiden Schritte.
+- Navigator-Knopf (linken Stick drücken): kurz drücken bricht nicht mehr ab, sondern sagt
+  die Richtung zum Ziel an ("Astronaut links oben, nah"). Abbrechen: Knopf etwa eine
+  Sekunde gedrückt halten. Ist gerade ein anderes Ziel gewählt (LB/RB), führt kurz drücken
+  zum neuen Ziel. Im Protokoll waren viele Führungen nach 2 bis 4 Sekunden abgebrochen,
+  wohl weil der linke Stick beim Lenken versehentlich gedrückt wurde.
+- Fehler behoben: Powerups und leuchtende Flugzeuge galten fälschlich als "verloren",
+  sobald sie weit unter dem Schiff waren. Jetzt endet die Führung erst, wenn das Ziel
+  wirklich aus dem Bild ist.
+- Die Warnung "Taste benutzt auch das Spiel" kommt erst, wenn das dreimal zusammenfällt
+  (die Fury-Meldung beim letzten Mal war vermutlich Zufall, weil A gleichzeitig gedrückt war).
+- Tastatur: Umschalt+F8 bestätigt, nochmal Umschalt+F8 bricht ab.
+
+Version 0.6.0
+-------------
+- Navigator-Bedienung am Controller neu:
+    RB (rechte Schultertaste)   nächstes Navigator-Ziel: Astronaut, leuchtendes Flugzeug, Powerup
+    LB (linke Schultertaste)    voriges Navigator-Ziel
+    linken Stick drücken (L3)   zum gewählten Ziel führen lassen, nochmal drücken bricht ab
+  Der rechte Stick wird nicht mehr benutzt. Die Belegung wird beim ersten Start einmalig
+  umgestellt.
+- Im Mod-Menü frei wählbar: "Navigator-Ziel wählen mit" (LB/RB, LT/RT, rechten Stick kippen,
+  aus) und "Navigator bestätigen mit" (linken Stick, rechten Stick, aus).
+- Tastenkonflikte: Löst eine Navigator-Taste im selben Moment auch eine Aktion des Spiels aus,
+  sagt der Mod das einmal an, zum Beispiel "Achtung: LB / RB benutzt auch das Spiel, für Laser".
+  Dann im Mod-Menü auf LT/RT umstellen. (LT benutzt das Spiel laut seinen eigenen Hinweisen
+  zusammen mit A zum Aufladen der Hauptwaffe.)
+- Das Protokoll schreibt jetzt mit, welche Controller-Taste welche Spiel-Aktion auslöst.
+
+Version 0.5.0
+-------------
+- Der Navigator arbeitet jetzt auf Abruf statt dauerhaft:
+  1. Rechten Stick kippen (rechts oder runter: nächstes, links oder hoch: voriges) wählt,
+     wohin du willst: Astronaut, leuchtendes Flugzeug oder Powerup. Angeboten wird nur, was
+     gerade da ist, mit Anzahl und Richtung, zum Beispiel
+     "Powerup, 2 in Sicht, das nächste: Laser rechts oben, nah".
+  2. Rechten Stick drücken (R3) bestätigt. Der Mod führt dich zu genau diesem einen Ziel,
+     mit dem feinen Navigator-Ton (in der Nähe hört man schon kleine Abweichungen deutlich).
+  3. Ist das Ziel erreicht (eingesammelt, gerettet, abgeschossen) oder verloren, endet die
+     Führung von selbst, und die normalen Peiltöne kommen wieder.
+  Nochmal R3 während der Führung bricht ab. Danach einfach wieder R3: führt zum nächsten
+  Ziel derselben Art.
+  Tastatur: F8 wählt das Ziel, Umschalt+F8 bestätigt oder bricht ab.
+- Leuchtendes Flugzeug im Navigator: Der Zusatzton heißt "genau darunter, jetzt schießen".
+  Nach dem Abschuss sagt der Mod "Abgeschossen, der Bonus fällt jetzt", dann kannst du
+  gleich das Powerup wählen.
+- Controller-Belegung einmalig umgestellt: Der rechte Stick gehört jetzt dem Navigator.
+  Peiltöne an/aus liegt nur noch auf F6 (im Mod-Menü wieder auf einen Stick legbar).
+- Das Ziel der Dauer-Peiltöne wechselt jetzt mit Strg+F8.
+
+Version 0.4.0
+-------------
+- Astronauten-Navigator: linken Stick drücken (L3) oder F8. Er führt nur zum nächsten
+  zu rettenden Astronauten, bis er gerettet oder verloren ist, und dann automatisch zum
+  nächsten. Ist der Astronaut noch nicht im Bild, kommt alle knapp eine Sekunde ein kurzer,
+  fallender Ton von seiner Seite und die Ansage "Nächster Astronaut kommt von oben, links".
+  So kannst du dich schon seitlich ausrichten. Sobald er im Bild ist, kommt der
+  Astronauten-Doppelton. Er reagiert in der Nähe viel feiner als die normalen Peiltöne:
+  Schon kleine Abweichungen hört man deutlich links, rechts, höher oder tiefer.
+  Während die Rettung läuft, hörst du nur die steigenden Fortschrittstöne.
+  Wichtig: Der Astronaut steht am Boden und wandert mit der Landschaft nach unten.
+  Flieg langsam mit ihm mit, sonst kommt "Zu weit weg".
+  Nochmal drücken schaltet den Navigator aus. Die normalen Peiltöne sind solange still.
+- Leuchtende Flugzeuge: Diese Gegner tragen einen Bonus (meist mehr Feuerkraft).
+  Sie bekommen einen hellen Glockenton nach denselben Regeln: Stereo für die Seite,
+  höher oder tiefer für oben oder unten. Kommt der helle Zusatzton dazu, bist du genau
+  darunter und triffst sie mit deinen Schüssen. Beim Auftauchen gibt es zwei Glockenschläge
+  und eine Ansage, zum Beispiel "leuchtendes Flugzeug, Feuerkraft, rechts oben, weit".
+  Ein- und ausschaltbar im Mod-Menü, eigenes Peilziel mit Umschalt+F8.
+- Auch beim Endgegner bedeutet der Zusatzton jetzt: genau darunter, Schussbahn frei.
+- Schwierigkeitsgrad: Der Mod liest die vier Missionen des Levels mit Stand vor
+  ("Missionen: 1 von 4 erfüllt. 1: Vernichte 70 Prozent der Gegner, offen ...").
+- Tastenänderung: F8 ist jetzt der Navigator, das Peilziel wechselt mit Umschalt+F8.
+- Tipps in Großbuchstaben (auch mit ß) werden normal gelesen.
+- Beim Kauf im Hangar kommt nur noch "Gekauft", nicht mehr dreimal hintereinander.
+- Nach "Spiel vorbei" werden die verfehlten Missionen nicht mehr einzeln aufgezählt.
+
+Version 0.3.0
+-------------
+- Sprachumschaltung: Ist das Spiel auf Englisch gestellt, spricht der Mod alle eigenen
+  Ansagen, das Mod-Menü und die Tastenhilfe auf Englisch, und zwar mit einer englischen
+  SAPI-Stimme. Bei Deutsch (und allen anderen Spielsprachen) spricht er Deutsch mit einer
+  deutschen Stimme. Die Windows-Standardstimme muss dafür nicht umgestellt werden.
+  Wird die Sprache im Spiel umgestellt, wechselt der Mod innerhalb einer Sekunde mit.
+- Neue Einträge im Mod-Menü: "Sprache des Mods" (Automatisch wie das Spiel, Immer Deutsch,
+  Immer Englisch), "Deutsche Stimme" und "Englische Stimme". "Automatisch" nimmt jeweils die
+  erste installierte Stimme dieser Sprache, zum Beispiel Hedda und David.
+- Punktestände wie "000 035 450" werden als Zahl gelesen ("35450").
+- Missionstexte in Großbuchstaben werden nicht mehr buchstabiert.
+
+Version 0.2.0
+-------------
+- F4 hält das Spiel an und setzt es fort. Das geht überall, auch im Intro-Flug beim
+  allerersten Start, in dem das Spiel selbst keine Pause anbietet.
+- Menüs werden zuverlässiger gefunden: Wenn das Spiel keinen Dialog meldet, sucht der Mod
+  selbst nach dem sichtbaren Menü mit dem gewählten Eintrag.
+- Das Protokoll hält jetzt automatisch fest, welche Szene und welche Menüs gerade aktiv sind.
+  So kann ich stumme Menüs ohne Strg+F12 nachvollziehen.
+- Hinweise wie "A - SCHIESSEN" werden als "A: Schiessen" gelesen, Wörter in
+  Großbuchstaben werden nicht mehr buchstabiert.
+- Der Gegner am Ende jedes Levels heißt immer "Endgegner".
+- Eingesammelte Sterne stehen nicht mehr im Protokoll (nur bei ausführlichem Protokoll).
+
+Hinweis zum allerersten Start: Sky Force startet beim ersten Mal sofort einen Intro-Flug
+(mit Funksprüchen und einem ersten Endgegner). Das Hauptmenü kommt erst danach. Wird das
+Intro abgebrochen, beginnt das Spiel beim nächsten Start wieder damit.
+
+Version 0.1.0
+-------------
+- Erste Fassung.
+- Sprachausgabe über einen eigenen 32-Bit-Sprachserver mit deiner Windows-SAPI-Stimme.
+- Mod-Menü (F11), das beim allerersten Start automatisch vor das Spiel geschaltet wird.
+- Menüs werden vorgelesen: Hauptmenü, Optionen, Levelauswahl, Schwierigkeitsgrad,
+  Startvorbereitung mit Powerup-Kauf, Hangar mit allen Verbesserungen und Preisen, Pause,
+  Auswertung nach dem Level, Meldungsfenster, Lade-Tipps und Tutorial-Hinweise.
+- Funksprüche (Sprechblasen der Funkerin und der Endgegner) werden vorgelesen.
+- Peiltöne zu Powerups und Astronauten, Orientierung beim Endgegner.
+- Ansagen: eingesammelte Powerups, Astronaut gerettet oder verloren, kritische Energie,
+  Endgegner erscheint, Endgegner bei drei Viertel, Hälfte, einem Viertel, besiegt,
+  Missionen erfüllt oder verfehlt.

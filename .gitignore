@@ -1,0 +1,9 @@
+# build output and local data
+*.dll
+*.exe
+*.log
+build_log.txt
+SkyForceAccess.cfg
+dist/
+bepinex/
+__pycache__/

@@ -1,0 +1,48 @@
+# Changelog
+
+All versions were developed together with a blind player, version by version, based on his test logs.
+German details for every version are in the release ZIP (`LIESMICH.txt`).
+
+## 1.0.0 – 2026-11-27
+
+- First public release on GitHub.
+- The mod language now follows the Windows display language from the very first announcement, until the game's language is known. Outside German-speaking countries the setup menu is English.
+- `mod_install.bat`, `mod_uninstall.bat` and the new `mod_collect_data.bat` speak and write in the Windows display language (German or English). Uninstall asks with J/N on German Windows and Y/N otherwise.
+- Release layout: copy the contents of `GameFolder` into the game folder; source code in `BepInEx\plugins\SkyForceAccess\src`, build log in `build_log.txt`. Files of older versions are cleaned up by `mod_install.bat`.
+- Boss health announcements: when several quarters are lost at once (mega bomb), only the latest state is announced.
+- Stage selection: no more number-only announcement ("02. 01") right after opening.
+- Navigator selection no longer says "Glowing plane: glowing plane, …".
+- Licence: GNU AGPL v3.0.
+
+## 0.9.2
+
+- New autopilot for the navigator (Assists, on): the ship flies to the chosen target, stays over astronauts until rescued, lines up below glowing planes. Own steering always has priority.
+- Stars pulled in by the magnet are no longer used as guide targets.
+- Correct wording when the next astronaut is still coming from above.
+
+## 0.9.1
+
+- `mod_install.bat` and `mod_uninstall.bat` in the game folder.
+- "Blocked hits count for missions": with invulnerable, blocked hits are reported to the game so missions stay honest.
+- Stage buttons always name the stage, with record. Stars no longer distract the continuous guide tones. "1/10" and "x2" are spoken as words.
+
+## 0.9.0
+
+- Mod menu with submenus, Donation and Grybyx links, tones played in the menu, "Play all tones".
+- Assists: damage protection (half, invulnerable) and game speed 50–100 %.
+- Edge noise, optional kill tone, ducking during tones, stick button to stop speech, Control polled directly so it works with JAWS.
+- Language: languages other than German get English mod texts.
+
+## 0.8.x
+
+- Navigator precision: target motion lead, faster tones, gliding tones for higher/lower. RB only for selection (LB is Fury).
+- Fixes for false "target lost", mission announcement floods after the stage, duplicate summary.
+
+## 0.5 – 0.7
+
+- Automatic switching between German and English with a voice per language.
+- Astronaut navigator, bell tone for glowing planes, on-demand navigator with RB and L3, conflict detection with game buttons.
+
+## 0.1 – 0.4
+
+- Speaking menus, hangar shop, hints, radio messages, guide tones, status, first-start setup menu, mod pause F4.
