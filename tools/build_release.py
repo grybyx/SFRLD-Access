@@ -33,6 +33,8 @@ def md_to_txt(md):
         if m:
             cells = [c.strip() for c in m.group(1).split('|') if c.strip()]
             line = '  ' + (cells[0] + ': ' + ' – '.join(cells[1:]) if len(cells) > 1 else cells[0])
+        # in the ZIP the readmes are plain text files
+        line = line.replace('](README.de.md)', '](LIESMICH.txt)').replace('](README.md)', '](README.txt)')
         line = re.sub(r'\[([^\]]+)\]\(([^)]+)\)', r'\1 (\2)', line)
         line = line.replace('**', '').replace('`', '')
         h = re.match(r'^(#+) (.*)$', line)

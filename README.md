@@ -6,6 +6,8 @@
 
 Version 1.0.0 · Windows · Languages: English and German, picked automatically from the game or Windows
 
+**[Download SFRLD-Access 1.0.0 (ZIP)](https://github.com/grybyx/SFRLD-Access/raw/main/download/SFRLD-Access-1.0.0.zip)** · [Installation](#installation)
+
 ## The game
 
 [**Sky Force Reloaded** on Steam](https://store.steampowered.com/app/667600/Sky_Force_Reloaded/) – by Infinite Dreams, released 2017.
@@ -42,7 +44,7 @@ The scripts `mod_install.bat`, `mod_uninstall.bat` and `mod_collect_data.bat` sp
 
 ## Installation
 
-1. Download `SFRLD-Access-1.0.0.zip` from [Releases](https://github.com/grybyx/SFRLD-Access/releases) and unpack it.
+1. Download **[SFRLD-Access-1.0.0.zip](https://github.com/grybyx/SFRLD-Access/raw/main/download/SFRLD-Access-1.0.0.zip)** (it is in the [`download`](download) folder of this repository) and unpack it.
 2. Open the game folder: in your Steam library, right-click Sky Force Reloaded, then choose "Manage" and "Browse local files". It is usually `C:\Program Files (x86)\Steam\steamapps\common\Sky Force Reloaded`.
 3. Copy **everything inside the `GameFolder` folder** of the ZIP into the game folder. Choose "Replace" if asked.
 4. Double-click **`mod_install.bat`** in the game folder. It builds the mod with the C# compiler that ships with Windows and takes a few seconds. At the end, Windows says "installed successfully".
