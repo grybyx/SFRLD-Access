@@ -259,6 +259,24 @@ namespace SkyForceAccess
             Say(text, false);
         }
 
+        /// <summary>Langen fremdsprachigen Text absatzweise vorlesen, mit einer Stimme dieser Sprache (SAPI-Kennung, z. B. "409").</summary>
+        public static void ReadForeign(string text, string lang)
+        {
+            Log.Write("Lese Text vor, " + text.Length + " Zeichen, Sprache " + lang);
+            bool first = true;
+            StringBuilder para = new StringBuilder();
+            foreach (string raw in (text.Replace("\r", string.Empty) + "\n\n").Split('\n'))
+            {
+                string line = raw.Trim();
+                if (line.Length > 0) { para.Append(line).Append(' '); continue; }
+                string p = Clean(para.ToString());
+                para.Length = 0;
+                if (p.Length == 0) continue;
+                Send("S|" + (first ? "i" : "q") + "|" + ToB64(p) + "|" + lang);
+                first = false;
+            }
+        }
+
         public static void Stop()
         {
             Send("X");

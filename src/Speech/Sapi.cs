@@ -12,6 +12,7 @@ namespace SkyForceAccessSpeech
     {
         private const int SvsfAsync = 1;
         private const int SvsfPurge = 2;
+        private const int SvsfIsXml = 8;
         private const int SvsfIsNotXml = 16;
         private const int SrseIsSpeaking = 2;
 
@@ -59,11 +60,18 @@ namespace SkyForceAccessSpeech
             return o.GetType().InvokeMember(name, BindingFlags.InvokeMethod, null, o, args);
         }
 
-        public void Speak(string text, bool interrupt)
+        public void Speak(string text, bool interrupt, string lang)
         {
             if (!Ok) return;
             if (text == null) text = string.Empty;
             int flags = SvsfAsync | SvsfIsNotXml;
+            if (!string.IsNullOrEmpty(lang))
+            {
+                // nur diese Aeusserung mit einer Stimme der anderen Sprache; fehlt sie, spricht die eingestellte
+                flags = SvsfAsync | SvsfIsXml;
+                text = "<voice optional=\"Language=" + lang.Replace("\"", string.Empty) + "\">" +
+                    text.Replace("&", "&amp;").Replace("<", "&lt;").Replace(">", "&gt;") + "</voice>";
+            }
             if (interrupt) flags |= SvsfPurge;
             try
             {

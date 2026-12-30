@@ -18,11 +18,20 @@ $files = @(
   'BepInEx\plugins\SkyForceAccess\SkyForceAccess_vorher.log',
   'BepInEx\plugins\SkyForceAccess\SkyForceAccessSpeech.log',
   'BepInEx\plugins\SkyForceAccess\SkyForceAccess.cfg',
+  'BepInEx\plugins\SkyForceAccess\SkyForceAccess_szenenbild.log',
   'BepInEx\plugins\SkyForceAccess\build_log.txt',
   'BepInEx\plugins\SkyForceAccess\Bauprotokoll.txt'
 )
 foreach ($f in $files) {
   if (Test-Path $f) { Copy-Item $f -Destination (Join-Path $tmp (Split-Path $f -Leaf)) }
+}
+# Scene description: log and state of the folder shared by all mods (no models, no pictures)
+$ai = Join-Path $env:LOCALAPPDATA 'Grybyx\SceneAI'
+$loc = Join-Path $ai 'location.txt'
+if (Test-Path $loc) { $ai = (Get-Content $loc -Encoding UTF8 | Select-Object -First 1).Trim() }
+foreach ($n in 'SceneAI.log', 'manifest.json', 'accepted.json') {
+  $f = Join-Path $ai $n
+  if (Test-Path $f) { Copy-Item $f -Destination (Join-Path $tmp ('SceneAI_' + $n)) }
 }
 Get-ChildItem -Directory -Filter '*_Data' | ForEach-Object {
   $o = Join-Path $_.FullName 'output_log.txt'

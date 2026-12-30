@@ -19,4 +19,12 @@ mcs -nologo -nostdlib -noconfig -target:exe -platform:x86 -optimize+ -langversio
   -out:"$OUT/SkyForceAccessSpeech.exe" \
   -r:"$API/mscorlib.dll" -r:"$API/System.dll" -r:"$API/System.Core.dll" \
   -recurse:"$SRC/Speech/*.cs"
+# Helper for On Demand Scene Description: any CPU (64-bit on 64-bit Windows), .NET Framework 4.5+
+API=/usr/lib/mono/4.5-api
+mcs -nologo -nostdlib -noconfig -target:exe -optimize+ -langversion:5 -warn:1 -codepage:utf8 \
+  -out:"$OUT/SkyForceAccessScene.exe" \
+  -r:"$API/mscorlib.dll" -r:"$API/System.dll" -r:"$API/System.Core.dll" -r:"$API/System.Drawing.dll" \
+  -r:"$API/System.Web.Extensions.dll" -r:"$API/System.IO.Compression.dll" -r:"$API/System.IO.Compression.FileSystem.dll" \
+  -recurse:"$SRC/Scene/*.cs"
+cp "$SRC/Scene/catalog.json" "$OUT/catalog.json"
 echo "Build OK"

@@ -1,0 +1,105 @@
+{
+  "schema": 1,
+  "number": 1,
+  "date": "2026-12-30",
+  "engine": {
+    "id": "llama.cpp",
+    "version": "b13810",
+    "platform": "win-x64",
+    "url": "https://github.com/ggml-org/llama.cpp/releases/download/b13810/llama-b13810-bin-win-vulkan-x64.zip",
+    "size": 31227762,
+    "sha256": "7850b6925a12084c97f459ef95c710d979319f3fa1975d5f10f797418b9eb87a",
+    "license": {
+      "name": "MIT",
+      "url": "https://raw.githubusercontent.com/ggml-org/llama.cpp/b13810/LICENSE"
+    }
+  },
+  "models": [
+    {
+      "id": "lfm3-vl-2b",
+      "revision": 1,
+      "name": "LFM3",
+      "full_name": "LFM3-VL-2B (Q4_0)",
+      "description": {
+        "en": "LFM3: 1.25 gigabytes, faster, recognition errors are quite possible.",
+        "de": "LFM3: 1,25 Gigabyte, schneller, Erkennungsfehler sind durchaus möglich."
+      },
+      "source": "https://huggingface.co/LiquidAI/LFM3-VL-2B-GGUF",
+      "commit": "1add221a5ea6c047fcf1eaaf2d247939d7cf8849",
+      "download_size": 1252647520,
+      "memory_mb": 2600,
+      "engine_min": "b13810",
+      "files": [
+        {
+          "role": "model",
+          "name": "LFM3-VL-2B-QAD-Q4_0.gguf",
+          "url": "https://huggingface.co/LiquidAI/LFM3-VL-2B-GGUF/resolve/1add221a5ea6c047fcf1eaaf2d247939d7cf8849/LFM3-VL-2B-QAD-Q4_0.gguf",
+          "size": 1049615648,
+          "sha256": "621c455376cb96a20891697deb9975c6fb47dd5ea98ed3ad1f3b7e8f24f0b1e6"
+        },
+        {
+          "role": "mmproj",
+          "name": "mmproj-LFM3-VL-2B-Q8_0.gguf",
+          "url": "https://huggingface.co/LiquidAI/LFM3-VL-2B-GGUF/resolve/1add221a5ea6c047fcf1eaaf2d247939d7cf8849/mmproj-LFM3-VL-2B-Q8_0.gguf",
+          "size": 203031872,
+          "sha256": "c5c5b58d544a18da919172d2d0368090ea1a4a351b6feb7f8a326a264a5918ab"
+        }
+      ],
+      "license": {
+        "name": "LFM Open License v1.0",
+        "url": "https://huggingface.co/LiquidAI/LFM3-VL-2B-GGUF/resolve/1add221a5ea6c047fcf1eaaf2d247939d7cf8849/LICENSE",
+        "sha256": "30adf9d6478191fb87f2424f63ba0728598335aaf99cd2848ef17e8e545fe94b",
+        "summary": {
+          "en": "Free to use. Commercial use is only licensed for companies with less than 10 million US dollars in annual revenue. The full license text applies.",
+          "de": "Kostenlos nutzbar. Kommerzielle Nutzung ist nur für Unternehmen mit weniger als 10 Millionen US-Dollar Jahresumsatz lizenziert. Es gilt der vollständige Lizenztext."
+        }
+      },
+      "parameters": { "image_max_tokens": 256, "max_tokens": 220, "temperature": 0.1, "enable_thinking": false }
+    },
+    {
+      "id": "qwen3.5-4b",
+      "revision": 1,
+      "name": "Qwen",
+      "full_name": "Qwen 3.5 4B (Q4_0)",
+      "description": {
+        "en": "Qwen: 3.3 gigabytes, more accurate, but slower depending on your PC.",
+        "de": "Qwen: 3,3 Gigabyte, genauer, je nach Rechnerleistung aber auch langsamer."
+      },
+      "source": "https://huggingface.co/unsloth/Qwen3.5-4B-GGUF",
+      "commit": "e87f176479d0855a907a41277aca2f8ee7a09523",
+      "download_size": 3255645024,
+      "memory_mb": 6000,
+      "engine_min": "b13810",
+      "files": [
+        {
+          "role": "model",
+          "name": "Qwen3.5-4B-Q4_0.gguf",
+          "url": "https://huggingface.co/unsloth/Qwen3.5-4B-GGUF/resolve/e87f176479d0855a907a41277aca2f8ee7a09523/Qwen3.5-4B-Q4_0.gguf",
+          "size": 2583221408,
+          "sha256": "298fcb5fe7a77ccc79745ae24751560c5ac56874caff4bb39b1f2055bd72b8bb"
+        },
+        {
+          "role": "mmproj",
+          "name": "mmproj-F16.gguf",
+          "url": "https://huggingface.co/unsloth/Qwen3.5-4B-GGUF/resolve/e87f176479d0855a907a41277aca2f8ee7a09523/mmproj-F16.gguf",
+          "size": 672423616,
+          "sha256": "cd88edcf8d031894960bb0c9c5b9b7e1fea6ebee02b9f7ce925a00d12891f864"
+        }
+      ],
+      "license": {
+        "name": "Apache License 2.0",
+        "url": "https://huggingface.co/Qwen/Qwen3.5-4B/resolve/851bf6e806efd8d0a36b00ddf55e13ccb7b8cd0a/LICENSE",
+        "sha256": "bbedc3fda3305820b977265f01b8619d87570a6739de3a5582c3464840f1e57a",
+        "summary": {
+          "en": "Free to use, including commercially. The full license text applies.",
+          "de": "Kostenlos nutzbar, auch kommerziell. Es gilt der vollständige Lizenztext."
+        }
+      },
+      "parameters": { "image_max_tokens": 256, "max_tokens": 220, "temperature": 0.1, "enable_thinking": false }
+    }
+  ],
+  "prompts": {
+    "en": "Describe this video game picture in three to five short, complete sentences. First name every character and its place (left, middle, right, top, bottom). Then obstacles and items. Finally the surroundings. Only say what is clearly visible.",
+    "de": "Beschreibe dieses Spielbild auf Deutsch in drei bis fünf kurzen, vollständigen Sätzen. Nenne zuerst jede Figur und ihren Platz (links, Mitte, rechts, oben, unten). Dann Hindernisse und Gegenstände. Zuletzt die Umgebung. Nur sagen, was sicher zu sehen ist."
+  }
+}

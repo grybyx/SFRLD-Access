@@ -100,6 +100,14 @@ namespace SkyForceAccess
         public int OrigAutofirePad = -1;    // Originalwerte vor dem Einschalten, -1 unbekannt
         public int OrigAutofire = -1;
 
+        // Szenenbeschreibung auf Abruf (KI auf dem PC); Modell und Lizenz stehen im gemeinsamen Ordner aller Mods
+        public bool SceneEnabled = false;
+        public bool SceneAutoUpdate = true;
+        public int ScenePad = 1;            // 0 aus, 1 beide Sticks + LB + RB, 2 beide Sticks + LT + RT
+        public int SceneKey = 0;            // 0 Umschalt+F11, 1 Strg+Umschalt+F5, 2 aus
+        public bool SceneNoteShown = false; // Hinweis "KI kann falsch sein" schon gesagt
+        public int SceneCount = 0;          // wie oft "Weiter mit beliebiger Taste" gesagt wurde (nach dreimal nur ein Ton)
+
         public Settings Clone()
         {
             return (Settings)MemberwiseClone();

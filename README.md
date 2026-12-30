@@ -10,6 +10,7 @@ Version 1.1.0 · Windows · English and German, picked automatically from the ga
 
 ## New in version 1.1.0
 
+- **On Demand Scene Description (new, optional):** at the press of a key the game pauses and an AI on your own PC describes the picture. Off by default; see [below](#on-demand-scene-description).
 - The mod now comes ready to use. No build step any more: copy the files and play.
 - Assists are separate switches that can be combined freely: Invulnerable, Half damage and the new Never die (energy never drops below 1 percent). Your previous choice is kept.
 - Autopilot: it starts once the stick is at rest after confirming, and any movement of your own ends it for that target; the tones keep guiding you.
@@ -38,6 +39,20 @@ A classic vertically scrolling arcade shoot 'em up. You fly a fighter plane up t
 - **Controls announcement** on the first flight and on request.
 - **Mod pause on F4:** pauses the game anywhere, even in the intro flight, where the game itself has no pause.
 - **Own speech output:** 32-bit SAPI with a voice per language. No screen reader is needed, but one may run.
+
+## On Demand Scene Description
+
+An AI on your own PC describes what is on screen. No picture is sent to the internet, no account or key is needed, and it costs nothing.
+
+1. In the mod menu, on the main level, turn on "On Demand Scene Description".
+2. Choose a model: **LFM3**, 1.25 GB, faster, recognition errors are quite possible; or **Qwen**, 3.3 GB, more accurate, but slower depending on your PC.
+3. Confirm the download and accept the model's license. You can keep playing during the download. The mod reports every 25 percent, tests the AI and tells you when it is ready.
+4. In the game: **Shift+F11**, or on the controller press both sticks and then add LB and RB. The game pauses, the description is spoken sentence by sentence, and any key continues. F9 or R3 repeats, Control only stops the speech.
+
+- The AI can be wrong. The mod's own tones and announcements, which come from the game's data, are what counts.
+- All mods by Grybyx share one copy in `%LOCALAPPDATA%\Grybyx\SceneAI` (or on another drive if space is short). Uninstalling this mod leaves it in place; "Delete the AI files" under "Set up scene description" removes it for all mods.
+- Tested model versions come from the catalog at [github.com/grybyx/SceneAI](https://github.com/grybyx/SceneAI). The mod looks there at most once every 7 days, only while the feature is on, and never downloads a new version without asking. You can turn the check off.
+- Needs 64-bit Windows and about 2.6 GB (LFM3) or 6 GB (Qwen) of free memory while describing.
 
 ## Language
 
@@ -76,7 +91,7 @@ Close Sky Force and double-click **`mod_uninstall.bat`** in the game folder. Con
 | F11 | Start, or hold R3 | save and close |
 | Control | | stop speech |
 
-Main level: Language and voice, Reading, Guide tones and navigator, In-flight announcements and tones, Tones and volume, Controller, Assists, Advanced, Adjust game settings for the mod, Announce controls, Donation, Accessibility Mods by Grybyx, Save, Discard. When an entry has a tone, the menu plays it after the announcement. "Play all tones" under Tones and volume explains every tone.
+Main level: Language and voice, Reading, Guide tones and navigator, In-flight announcements and tones, Tones and volume, Controller, Assists, Advanced, Adjust game settings for the mod, On Demand Scene Description, Set up scene description, Announce controls, Donation, Accessibility Mods by Grybyx, Save, Discard. When an entry has a tone, the menu plays it after the announcement. "Play all tones" under Tones and volume explains every tone.
 
 ## Keys in the game
 
@@ -96,9 +111,10 @@ Main level: Language and voice, Reading, Guide tones and navigator, In-flight an
 | F9 | repeat the last announcement |
 | F10 or Control | stop speech |
 | F11 | mod menu |
+| Shift+F11 | describe the scene, if turned on |
 | Ctrl+F12 | write the screen to the log, for bug reports |
 
-**Controller:** RB (R1) cycles the navigator targets. A short press on the left stick (L3) starts the guidance or, while it runs, tells the direction; holding it cancels. Holding the right stick (R3) opens the mod menu. Further stick buttons can be assigned in the mod menu. The game itself uses A fire, Y laser, X energy shield, B mega bomb, LT and LB fury, Start pause.
+**Controller:** RB (R1) cycles the navigator targets. A short press on the left stick (L3) starts the guidance or, while it runs, tells the direction; holding it cancels. Holding the right stick (R3) opens the mod menu. Both sticks plus LB and RB describe the scene. Further stick buttons can be assigned in the mod menu. The game itself uses A fire, Y laser, X energy shield, B mega bomb, LT and LB fury, Start pause.
 
 ## The tones
 
@@ -118,8 +134,9 @@ After playing, double-click `mod_collect_data.bat` in the game folder. A file `S
 
 - Mod loader: [BepInEx](https://github.com/BepInEx/BepInEx) 5.4.23.2 x86 with HarmonyX. The game runs on Unity 5.5.6, 32-bit, Mono (.NET 3.5 profile).
 - Speech server: `SkyForceAccessSpeech.exe`, 32-bit, SAPI and its own tone mixer, in a separate process.
+- Scene description: `SkyForceAccessScene.exe` (source in `src/Scene`) manages catalog, download, checksums and license and runs [llama.cpp](https://github.com/ggml-org/llama.cpp) for each request, reachable only from this PC. `catalog.json` is an unchanged copy from [grybyx/SceneAI](https://github.com/grybyx/SceneAI).
 - Assists and autopilot: Harmony prefixes before `Player.TakeDamage` and `Player.UpdateFlying`. Autofire: the game's own `GameInput.P1AutofirePad` / `P1Autofire`.
-- Building: `tools/build.sh` (Mono `mcs`, paths via `MANAGED`, `CORE`, `OUT`), release ZIP with `tools/build_release.py`.
+- Building: `tools/build.sh` (Mono `mcs`, paths via `MANAGED`, `CORE`, `OUT`), release and source ZIP with `tools/package.sh`.
 
 ## Support
 
@@ -142,6 +159,7 @@ Version 1.1.0 · Windows · Deutsch und Englisch, automatisch passend zum Spiel 
 
 ## Neu in Version 1.1.0
 
+- **Szenenbeschreibung auf Abruf (neu, optional):** Auf Tastendruck hält das Spiel an, und eine KI auf deinem eigenen PC beschreibt das Bild. Standardmäßig aus; siehe [unten](#szenenbeschreibung-auf-abruf).
 - Der Mod kommt fertig gebaut. Kein Bauschritt mehr: Dateien kopieren und spielen.
 - Erleichterungen sind einzelne, frei kombinierbare Schalter: Unverwundbar, Halber Schaden und neu Nicht sterben (die Energie fällt nie unter 1 Prozent). Deine bisherige Wahl ist übernommen.
 - Autopilot: Er startet, sobald der Stick nach dem Bestätigen in Ruhe ist; jede eigene Bewegung beendet ihn für dieses Ziel, die Töne führen weiter.
@@ -171,6 +189,20 @@ Ein klassischer Arcade-Shooter mit senkrechtem Bildlauf: Du fliegst ein Kampfflu
 - **Mod-Pause F4:** hält das Spiel überall an, auch im Intro-Flug, in dem das Spiel selbst keine Pause kennt.
 - **Eigene Sprachausgabe:** 32-Bit-SAPI mit eigener Stimme je Sprache. Ein Screenreader ist nicht nötig, darf aber laufen.
 
+## Szenenbeschreibung auf Abruf
+
+Eine KI auf deinem eigenen PC beschreibt, was zu sehen ist. Es geht kein Bild ins Internet, es braucht kein Konto und keinen Schlüssel, und es kostet nichts.
+
+1. Im Mod-Menü auf der Hauptebene „Szenenbeschreibung auf Abruf“ einschalten.
+2. Ein Modell wählen: **LFM3**, 1,25 GB, schneller, Erkennungsfehler sind durchaus möglich; oder **Qwen**, 3,3 GB, genauer, je nach Rechnerleistung aber auch langsamer.
+3. Den Download bestätigen und die Lizenz des Modells annehmen. Währenddessen kannst du spielen. Der Mod meldet sich alle 25 Prozent, testet die KI und sagt, wenn sie bereit ist.
+4. Im Spiel: **Umschalt+F11**, oder am Controller beide Sticks drücken und dann LB und RB dazu. Das Spiel hält an, die Beschreibung kommt Satz für Satz, weiter geht es mit einer beliebigen Taste. F9 oder R3 wiederholt, Strg stoppt nur die Sprache.
+
+- Die KI kann irren. Maßgeblich sind die Töne und Ansagen des Mods, die aus den Spieldaten kommen.
+- Alle Mods by Grybyx teilen sich eine Kopie in `%LOCALAPPDATA%\Grybyx\SceneAI` (oder auf einem anderen Laufwerk, wenn der Platz knapp ist). Die Deinstallation dieses Mods lässt sie stehen; „KI-Dateien löschen“ unter „Szenenbeschreibung einrichten“ entfernt sie für alle Mods.
+- Geprüfte Modellfassungen stehen im Katalog unter [github.com/grybyx/SceneAI](https://github.com/grybyx/SceneAI). Der Mod sieht dort höchstens einmal in 7 Tagen nach, nur bei eingeschalteter Funktion, und lädt nie ungefragt eine neue Fassung. Das Nachsehen lässt sich abschalten.
+- Braucht ein 64-Bit-Windows und beim Beschreiben etwa 2,6 GB (LFM3) oder 6 GB (Qwen) freien Arbeitsspeicher.
+
 ## Sprache
 
 Der Mod spricht die Sprache des Spiels: Deutsch, wenn Sky Force auf Deutsch gestellt ist, Englisch bei Englisch und allen anderen Sprachen. Bis das Spiel seine Sprache geladen hat, gilt die Sprache von Windows; außerhalb Deutschlands ist das Mod-Menü also schon beim ersten Start englisch. Für jede Sprache nimmt der Mod eine passende installierte Stimme. Im Mod-Menü kannst du die Sprache auch fest einstellen und die Stimme wählen. Die Skripte sprechen und schreiben in der Anzeigesprache von Windows.
@@ -199,7 +231,7 @@ Sky Force beenden und im Spielordner **`mod_uninstall.bat`** doppelklicken. Mit 
 | F11 | Start oder R3 halten | speichern und schließen |
 | Strg | | Sprache stoppen |
 
-Hauptebene: Sprache und Stimme, Vorlesen, Peiltöne und Navigator, Ansagen und Töne im Flug, Töne und Lautstärke, Controller, Erleichterungen, Erweitert, Spieleinstellungen für den Mod anpassen, Steuerung ansagen, Donation, Accessibility Mods by Grybyx, Speichern, Verwerfen. Gehört zu einem Eintrag ein Ton, spielt ihn das Menü nach der Ansage vor. „Alle Töne vorspielen“ unter Töne und Lautstärke erklärt jeden Ton.
+Hauptebene: Sprache und Stimme, Vorlesen, Peiltöne und Navigator, Ansagen und Töne im Flug, Töne und Lautstärke, Controller, Erleichterungen, Erweitert, Spieleinstellungen für den Mod anpassen, Szenenbeschreibung auf Abruf, Szenenbeschreibung einrichten, Steuerung ansagen, Donation, Accessibility Mods by Grybyx, Speichern, Verwerfen. Gehört zu einem Eintrag ein Ton, spielt ihn das Menü nach der Ansage vor. „Alle Töne vorspielen“ unter Töne und Lautstärke erklärt jeden Ton.
 
 ## Tasten im Spiel
 
@@ -219,9 +251,10 @@ Hauptebene: Sprache und Stimme, Vorlesen, Peiltöne und Navigator, Ansagen und T
 | F9 | letzte Ansage wiederholen |
 | F10 oder Strg | Sprache stoppen |
 | F11 | Mod-Menü |
+| Umschalt+F11 | Szene beschreiben, wenn eingeschaltet |
 | Strg+F12 | Bildschirm ins Protokoll schreiben, für Fehlerberichte |
 
-**Controller:** RB (R1) wählt das Navigator-Ziel reihum. Linken Stick kurz drücken (L3) startet die Führung oder sagt, wenn sie läuft, die Richtung; halten bricht ab. Rechten Stick halten (R3) öffnet das Mod-Menü. Weitere Stick-Knöpfe sind im Mod-Menü belegbar. Das Spiel selbst belegt A Feuer, Y Laser, X Energieschild, B Megabombe, LT und LB Fury, Start Pause.
+**Controller:** RB (R1) wählt das Navigator-Ziel reihum. Linken Stick kurz drücken (L3) startet die Führung oder sagt, wenn sie läuft, die Richtung; halten bricht ab. Rechten Stick halten (R3) öffnet das Mod-Menü. Beide Sticks und dazu LB und RB beschreiben die Szene. Weitere Stick-Knöpfe sind im Mod-Menü belegbar. Das Spiel selbst belegt A Feuer, Y Laser, X Energieschild, B Megabombe, LT und LB Fury, Start Pause.
 
 ## Die Töne
 

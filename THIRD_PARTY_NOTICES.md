@@ -11,5 +11,15 @@ The release ZIP includes the following components unchanged in the `GameFolder`:
 | MonoMod | `MonoMod.Utils.dll`, `MonoMod.RuntimeDetour.dll` | MIT | https://github.com/MonoMod/MonoMod |
 | Mono.Cecil | `Mono.Cecil*.dll` | MIT | https://github.com/jbevain/cecil |
 
+Not included, but downloaded from the original source if the player turns on On Demand Scene Description and accepts the model's licence:
+
+| Component | Licence | Source |
+|---|---|---|
+| llama.cpp (AI program) | MIT | https://github.com/ggml-org/llama.cpp |
+| LFM3-VL-2B (AI model by Liquid AI) | LFM Open License v1.0 | https://huggingface.co/LiquidAI/LFM3-VL-2B-GGUF |
+| Qwen 3.5 4B (AI model by Alibaba Cloud, GGUF by Unsloth) | Apache License 2.0 | https://huggingface.co/unsloth/Qwen3.5-4B-GGUF |
+
+The model catalog `catalog.json` comes from https://github.com/grybyx/SceneAI (MIT).
+
 The full licence texts are available at the project pages listed above.
 Sky Force Reloaded is a game by Infinite Dreams; no game files are included.

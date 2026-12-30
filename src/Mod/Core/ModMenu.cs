@@ -9,7 +9,7 @@ namespace SkyForceAccess
     /// nach einem Update mit neuen Eintraegen erscheint es einmal (MenuVersion).
     /// Solange es offen ist, steht das Spiel still und bekommt keine Eingaben.
     /// </summary>
-    internal static class ModMenu
+    internal static partial class ModMenu
     {
         // ------------------------------------------------------------------ Eintragsarten
 
@@ -452,6 +452,7 @@ namespace SkyForceAccess
                 L.T("An: Der Mod schaltet im Spiel das Dauerfeuer ein, für Controller und Tastatur. Dann schießt dein Schiff von selbst, du musst A nicht gedrückt halten. Die vorherigen Werte merkt sich der Mod. Aus: Er stellt sie wieder her. Änderst du das Dauerfeuer selbst in den Optionen des Spiels unter Steuerung, bleibt deine Wahl.",
                     "On: the mod turns on autofire in the game, for controller and keyboard. Your ship then shoots by itself, you do not have to hold A. The mod remembers the previous values. Off: it restores them. If you change autofire yourself in the game's options under controls, your choice stays."),
                 delegate { return S.AdjustGameSettings; }, delegate(bool b) { S.AdjustGameSettings = b; }));
+            BuildScene();
             Root.Add(new ActionItem(L.T("Steuerung ansagen", "Announce controls"),
                 L.T("Sagt Flugrichtung, Steuerrichtung und die Tasten des Spiels an, dazu die wichtigsten Tasten des Mods.", "Announces the flight direction, the main steering direction and the game's buttons, plus the most important mod keys."),
                 delegate { _pendingSample = null; Speech.Say(Controls.Text(true), true); }));
@@ -586,6 +587,7 @@ namespace SkyForceAccess
             BlockGame();
             Log.Write("Mod-Menü geöffnet" + (firstStart ? " (erster Start)" : ""));
             Speech.Say(intro + " " + Describe(_index), interrupt);
+            if (!firstStart && Scene.UpdateId != null) OfferSceneUpdate(false);
         }
 
         public static void Close(bool save)
@@ -749,7 +751,7 @@ namespace SkyForceAccess
             bool activate = Keys.Down(KeyCode.Return) || Keys.Down(KeyCode.KeypadEnter) || Keys.Down(KeyCode.Space) || Pad.Pressed(Pad.A);
             bool help = Keys.Down(KeyCode.F1) || Pad.Pressed(Pad.Y);
             bool back = Keys.Down(KeyCode.Backspace) || Keys.Down(KeyCode.Escape) || Pad.Pressed(Pad.B);
-            bool save = Keys.Down(KeyCode.F11) || Pad.Pressed(Pad.Start) || (Plugin.PadLong(S.PadMenuButton) && Now - _openedAt > 0.5f);
+            bool save = (Keys.Down(KeyCode.F11) && !Keys.Shift) || Pad.Pressed(Pad.Start) || (Plugin.PadLong(S.PadMenuButton) && Now - _openedAt > 0.5f);
             bool home = Keys.Down(KeyCode.Home);
             bool end = Keys.Down(KeyCode.End);
 
@@ -793,9 +795,10 @@ namespace SkyForceAccess
             Item it = items[_index];
             if (left || right)
             {
+                _handled = false;
                 if (it.Change(right ? 1 : -1))
                 {
-                    if (_open) AnnounceValue(it);
+                    if (_open && !_handled) AnnounceValue(it);
                 }
                 else
                 {
@@ -807,8 +810,9 @@ namespace SkyForceAccess
             {
                 bool hasValue = it.Value != null;
                 _pendingSample = null;
+                _handled = false;
                 it.Activate();
-                if (_open && hasValue)
+                if (_open && hasValue && !_handled)
                 {
                     // nach einem Sprachwechsel ist das Menue neu aufgebaut: dann den Eintrag neu beschreiben
                     if (Items.Contains(it)) Speech.Say(it.Name + ": " + it.Value + (it.Note != null ? it.Note() : string.Empty), true);

@@ -44,7 +44,7 @@ if exist "%PLUG%\README.txt" del /q "%PLUG%\README.txt" >nul 2>&1
 if exist "%GAME%SkyForceAccess_Daten_sammeln.bat" del /q "%GAME%SkyForceAccess_Daten_sammeln.bat" >nul 2>&1
 if exist "%GAME%SkyForceAccess_Daten_sammeln.ps1" del /q "%GAME%SkyForceAccess_Daten_sammeln.ps1" >nul 2>&1
 
-for %%F in ("%GAME%winhttp.dll" "%GAME%BepInEx\core\BepInEx.dll" "%PLUG%\SkyForceAccess.dll" "%PLUG%\SkyForceAccessSpeech.exe") do if not exist %%F goto missing
+for %%F in ("%GAME%winhttp.dll" "%GAME%BepInEx\core\BepInEx.dll" "%PLUG%\SkyForceAccess.dll" "%PLUG%\SkyForceAccessSpeech.exe" "%PLUG%\SkyForceAccessScene.exe" "%PLUG%\catalog.json") do if not exist %%F goto missing
 
 rem Files downloaded from the internet carry a Windows block marker; remove it from the mod files
 powershell -NoProfile -Command "Get-ChildItem -LiteralPath '%PLUG%','%GAME%BepInEx\core' -File | Unblock-File; Unblock-File -LiteralPath '%GAME%winhttp.dll'" >nul 2>&1

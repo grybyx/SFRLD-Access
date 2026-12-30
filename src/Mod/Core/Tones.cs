@@ -45,6 +45,21 @@ namespace SkyForceAccess
             T(260f, 70f, 0f, 0.45f, Square, 200f, 0f);
         }
 
+        /// <summary>Szenenbeschreibung angefordert: das Bild ist aufgenommen.</summary>
+        public static void SceneStart()
+        {
+            Group(Settings.Current == null ? 100 : Settings.Current.VolEvents);
+            T(1200f, 35f, 0f, 0.5f, Triangle);
+            T(1600f, 50f, 0f, 0.5f, Triangle, 1600f, 60f);
+        }
+
+        /// <summary>Szenenbeschreibung fertig: weiter mit beliebiger Taste.</summary>
+        public static void SceneDone()
+        {
+            Group(Settings.Current == null ? 100 : Settings.Current.VolEvents);
+            T(1047f, 220f, 0f, 0.6f, Bell);
+        }
+
         public static float Semi(float baseFreq, float semitones)
         {
             return baseFreq * (float)Math.Pow(2.0, semitones / 12.0);
@@ -354,6 +369,10 @@ namespace SkyForceAccess
                 delegate { MissionDone(); }));
             l.Add(new Sample("Mission verfehlt.", "Mission failed.", 0.4f,
                 delegate { MissionFailed(); }));
+            l.Add(new Sample("Szenenbeschreibung: Bild aufgenommen.", "Scene description: picture taken.", 0.2f,
+                delegate { SceneStart(); }));
+            l.Add(new Sample("Szenenbeschreibung fertig, weiter mit beliebiger Taste.", "Scene description finished, continue with any key.", 0.4f,
+                delegate { SceneDone(); }));
             l.Add(new Sample("Menü: Blättern.", "Menu: moving.", 0.1f,
                 delegate { MenuClick(); }));
             l.Add(new Sample("Menü: Ende der Liste oder Wert lässt sich nicht weiter ändern.", "Menu: end of list or value cannot change further.", 0.1f,

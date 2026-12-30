@@ -5,6 +5,7 @@ German details for every version are in the release ZIP (`LIESMICH.txt`).
 
 ## 1.1.0 – 2026-12-30
 
+- New, optional: On Demand Scene Description. An AI on the player's PC (llama.cpp with LFM3 or Qwen) describes the picture; the game pauses meanwhile. Shift+F11 or both sticks plus LB and RB. Off by default, model choice, license prompt, resumable download with SHA-256 check, folder shared by all mods, updates through the catalog at grybyx/SceneAI.
 - Ready to use: the release contains the compiled mod and speech server, built with Mono against the game's own assemblies. `mod_install.bat` only cleans up files of older versions and checks the installation.
 - Fix: 1.0.0 did not compile (unassigned variable in the autopilot code).
 - Assists are separate switches that can be combined: Invulnerable, Half damage, new Never die (energy never drops below 1 percent). The old choice is converted once.

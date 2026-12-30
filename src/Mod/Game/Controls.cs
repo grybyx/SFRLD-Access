@@ -56,6 +56,7 @@ namespace SkyForceAccess
                 t += L.F("Tasten des Mods: Navigator-Ziel wählen: {0}. Hinführen: {1}, lange halten bricht ab. Mod-Menü: {2}, oder F11. Strg stoppt die Sprache, F1 sagt alle Tasten des Mods, F4 pausiert überall. ",
                          "Mod keys: choose navigator target: {0}. Guide me there: {1}, hold to cancel. Mod menu: {2}, or F11. Control stops speech, F1 tells all mod keys, F4 pauses anywhere. ",
                          nav, confirm, menu);
+                if (s.SceneEnabled) t += Scene.KeyText();
             }
             return t;
         }

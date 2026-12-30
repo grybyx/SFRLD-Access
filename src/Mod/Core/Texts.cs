@@ -72,10 +72,12 @@ namespace SkyForceAccess
                         "Mod-Menü. Neu in Version " + Version + ": Die Erleichterungen sind jetzt einzelne Schalter: Unverwundbar, Halber Schaden und neu Nicht sterben; " +
                         "deine bisherige Wahl ist übernommen. Neu sind der Autopilot beim Navigator, eine eigene Lautstärke für jede Tongruppe, " +
                         "die Steuerungsansage beim ersten Flug und auf der Hauptebene, und das Mod-Menü öffnet jetzt auch, wenn du den rechten Stick eine Sekunde hältst. " +
+                        "Neu ist auch die Szenenbeschreibung auf Abruf: Eine KI auf deinem PC beschreibt auf Tastendruck das Bild. Sie ist aus, du schaltest sie auf der Hauptebene ein. " +
                         "Auf der Hauptebene schaltet Spieleinstellungen für den Mod anpassen das Dauerfeuer des Spiels ein; es ist an, du kannst es vor dem Speichern ausschalten. ",
                         "Mod menu. New in version " + Version + ": the assists are now separate switches: Invulnerable, Half damage and the new Never die; " +
                         "your previous choice has been kept. New are the navigator autopilot, a separate volume for each tone group, " +
                         "the controls announcement on the first flight and on the main level, and the mod menu now also opens when you hold the right stick for a second. " +
+                        "Also new is On Demand Scene Description: an AI on your PC describes the picture at the press of a key. It is off, you turn it on at the main level. " +
                         "On the main level, Adjust game settings for the mod turns on the game's autofire; it is on, you can turn it off before saving. ") + MenuKeys;
                 }
                 return L.T(

@@ -2,6 +2,7 @@
 // Wird als x86 (.NET Framework 4) gebaut, damit die 32-Bit-SAPI-Stimmen genutzt werden.
 // Befehle kommen zeilenweise ueber die Standardeingabe, Texte Base64 (UTF-8) kodiert:
 //   S|i|<b64>   sprechen, Laufendes abbrechen      S|q|<b64>  anhaengen
+//   S|..|<b64>|409   dasselbe mit einer Stimme dieser Sprache (SAPI-Kennung), fuer fremdsprachige Texte
 //   X           Sprache stoppen
 //   C|rate|n    C|volume|n   C|voice|n (Index)
 //   V           Stimmenliste anfordern -> "VOICES|<b64>|<b64>..."
@@ -137,7 +138,7 @@ namespace SkyForceAccessSpeech
                     if (p.Length >= 3)
                     {
                         string text = FromB64(p[2]);
-                        _sapi.Speak(text, p[1].IndexOf('i') >= 0);
+                        _sapi.Speak(text, p[1].IndexOf('i') >= 0, p.Length > 3 ? p[3] : null);
                     }
                     break;
                 case "X":

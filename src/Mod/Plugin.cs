@@ -13,6 +13,9 @@ namespace SkyForceAccess
     [BepInPlugin("de.skyforceaccess.mod", "SkyForceAccess", Texts.Version)]
     public class Plugin : BaseUnityPlugin
     {
+        /// <summary>Fuer Ablaeufe, die das Ende des Bildes abwarten (Bildaufnahme).</summary>
+        public static Plugin Instance;
+
         private string _folder;
         private float _startTime;
         private bool _announced;
@@ -29,6 +32,8 @@ namespace SkyForceAccess
         private static readonly Action UGameButtons = GameButtons.Update;
         private static readonly Action ULanguage = delegate { Language.Update(false); };
         private static readonly Action UAssist = Assist.Update;
+        private static readonly Action UScene = Scene.Update;
+        private static readonly Action UScenePump = Scene.Pump;
 
         private void Awake()
         {
@@ -42,6 +47,8 @@ namespace SkyForceAccess
                 // Sprache schon vor der ersten Ansage festlegen: ausserhalb Deutschlands kein deutsches Menue
                 Language.InitFromSystem();
                 Speech.Start(_folder);
+                Scene.Init(_folder);
+                Instance = this;
                 Assist.Init();
                 _startTime = Time.realtimeSinceStartup;
             }
@@ -102,6 +109,14 @@ namespace SkyForceAccess
                 Log.Write("Sprachserver hat sich nicht gemeldet.");
             }
 
+            Run("ScenePump", UScenePump);
+            if (Scene.Active)
+            {
+                Run("Scene", UScene);
+                Run("Ducking", UDucking);
+                return;
+            }
+
             if (Controls.Active)
             {
                 Run("Controls", Controls.Update);
@@ -122,6 +137,7 @@ namespace SkyForceAccess
             Run("Diagnostics", UDiag);
             Run("GameButtons", UGameButtons);
             ModPause.Hold();
+            Run("Scene", UScene);
             Run("Keys", UKeys);
             Run("MenuReader", UMenuReader);
             Run("Popups", UPopups);
@@ -150,6 +166,7 @@ namespace SkyForceAccess
                 Ducking.Release();
                 Assist.Release();
                 Log.Write("Spiel wird beendet.");
+                Scene.Shutdown();
                 Speech.Shutdown();
                 Log.Close();
             }
@@ -163,7 +180,7 @@ namespace SkyForceAccess
             if (s.CtrlStopsSpeech && Keys.CtrlPressedAlone()) Speech.Stop();
             if (PadButton(s.PadStopSpeech)) Speech.Stop();
 
-            if (Keys.Plain(KeyCode.F1)) Speech.Say(Controls.Text(false) + Texts.KeyHelp, true);
+            if (Keys.Plain(KeyCode.F1)) Speech.Say(Controls.Text(false) + Texts.KeyHelp + (s.SceneEnabled ? " " + Scene.KeyText() : string.Empty), true);
             if (Keys.Plain(KeyCode.F2)) MenuReader.ReadScreen();
             if (Keys.Plain(KeyCode.F3)) MenuReader.Repeat();
             if (Keys.Plain(KeyCode.F4)) ModPause.Toggle();
@@ -202,7 +219,7 @@ namespace SkyForceAccess
                 case 4: next = Pad.Back; prev = 0; pair = L.T("View-Taste", "View button"); break;
                 case 5: next = Pad.RB; prev = 0; pair = "RB"; break;
             }
-            bool inStage = GameState.InStage;
+            bool inStage = GameState.InStage && !Scene.ChordBusy;
             if (inStage && next != 0 && Pad.Pressed(next))
             {
                 Beacon.SelectNext(1);
@@ -230,12 +247,15 @@ namespace SkyForceAccess
         private static void UpdateSticks()
         {
             float t = Time.realtimeSinceStartup;
+            // beide Sticks zusammen gehoeren zum Akkord der Szenenbeschreibung: keine Einzelfunktion, auch nicht beim Loslassen
+            bool both = Pad.Held(Pad.LStick) && Pad.Held(Pad.RStick);
             for (int i = 1; i <= 2; i++)
             {
                 int mask = i == 1 ? Pad.LStick : Pad.RStick;
                 _stickShort[i] = false;
                 _stickLongNow[i] = false;
-                if (Pad.Pressed(mask)) { _stickDown[i] = t; _stickLong[i] = false; }
+                if (Pad.Pressed(mask)) { _stickDown[i] = t; _stickLong[i] = both; }
+                else if (both) _stickLong[i] = true;
                 else if (Pad.Held(mask) && _stickDown[i] > 0f && !_stickLong[i] && t - _stickDown[i] > 0.8f)
                 {
                     _stickLong[i] = true;

@@ -6,7 +6,7 @@ Usage:
 
 <BepInEx-folder> is an unpacked BepInEx 5.4.23.2 win_x86 package (the folder that
 contains winhttp.dll, doorstop_config.ini and BepInEx/core). <build-output-folder>
-holds SkyForceAccess.dll and SkyForceAccessSpeech.exe from tools/build.sh.
+holds SkyForceAccess.dll, SkyForceAccessSpeech.exe, SkyForceAccessScene.exe and catalog.json from tools/build.sh.
 The result is dist/SFRLD-Access-<version>.zip; its GameFolder mirrors the game folder.
 """
 import os
@@ -73,7 +73,7 @@ def main():
     shutil.copytree(os.path.join(bep, 'BepInEx', 'core'), os.path.join(game, 'BepInEx', 'core'))
 
     # compiled mod, scripts, docs
-    for name in ('SkyForceAccess.dll', 'SkyForceAccessSpeech.exe'):
+    for name in ('SkyForceAccess.dll', 'SkyForceAccessSpeech.exe', 'SkyForceAccessScene.exe', 'catalog.json'):
         shutil.copy(os.path.join(built, name), plug)
     for name in os.listdir(os.path.join(ROOT, 'GameFolder')):
         shutil.copy(os.path.join(ROOT, 'GameFolder', name), game)
