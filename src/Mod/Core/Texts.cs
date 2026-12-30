@@ -7,10 +7,10 @@ namespace SkyForceAccess
     /// <summary>Feste Texte des Mods, jeweils Deutsch und Englisch.</summary>
     internal static class Texts
     {
-        public const string Version = "1.0.0";
+        public const string Version = "1.1.0";
 
         /// <summary>Stand des Mod-Menues. Steigt bei neuen Eintraegen; dann erscheint das Menue einmal beim Start.</summary>
-        public const int MenuVersion = 4;
+        public const int MenuVersion = 5;
 
         private static readonly string[] BeaconModesDe = { "Automatisch", "Nur Powerups", "Nur Astronauten", "Nur Endgegner", "Nur leuchtende Flugzeuge" };
         private static readonly string[] BeaconModesEn = { "Automatic", "Power-ups only", "Astronauts only", "Boss only", "Glowing planes only" };
@@ -24,15 +24,26 @@ namespace SkyForceAccess
         private static readonly string[] PadSelectEn = { "Off", "LB and RB, L1 and R1 on PlayStation", "LT and RT, L2 and R2 on PlayStation", "Tilt the right stick", "View button, the one with two windows, Share on PlayStation, cycles through", "RB only, R1 on PlayStation, cycles through" };
         public static string[] PadSelectButtons { get { return L.En ? PadSelectEn : PadSelectDe; } }
 
+        private static readonly string[] PadHoldDe = { "Aus", "Linken Stick halten, L3", "Rechten Stick halten, R3" };
+        private static readonly string[] PadHoldEn = { "Off", "Hold left stick, L3", "Hold right stick, R3" };
+
+        /// <summary>Stick-Knopf, der lange gehalten wird (Mod-Menue).</summary>
+        public static string[] PadHoldButtons { get { return L.En ? PadHoldEn : PadHoldDe; } }
+
+        private static readonly string[] ControlsModesDe = { "Aus", "Nur beim ersten Mal", "Bei jedem Spielstart" };
+        private static readonly string[] ControlsModesEn = { "Off", "Only the first time", "At every game start" };
+
+        public static string[] ControlsAnnounceModes { get { return L.En ? ControlsModesEn : ControlsModesDe; } }
+
         private static string MenuKeys
         {
             get
             {
                 return L.T(
                     "Pfeil hoch und runter wählt einen Eintrag, Pfeil links und rechts ändert ihn, Eingabe öffnet ein Untermenü oder schaltet um, F1 erklärt den Eintrag, " +
-                    "Rücktaste geht eine Ebene zurück, F11 speichert und schließt. Am Controller: Steuerkreuz, A, Y für Hilfe, B zurück, Start speichert. Strg stoppt die Sprache.",
+                    "Rücktaste geht eine Ebene zurück, F11 speichert und schließt. Am Controller: Steuerkreuz, A, Y für Hilfe, B zurück, Start oder rechten Stick halten speichert. Strg stoppt die Sprache.",
                     "Up and down arrows choose an entry, left and right arrows change it, Enter opens a submenu or toggles, F1 explains the entry, " +
-                    "Backspace goes back one level, F11 saves and closes. On the controller: D-pad, A, Y for help, B back, Start saves. Control stops speech.");
+                    "Backspace goes back one level, F11 saves and closes. On the controller: D-pad, A, Y for help, B back, Start or holding the right stick saves. Control stops speech.");
             }
         }
 
@@ -45,7 +56,8 @@ namespace SkyForceAccess
                     "Dies ist das Einrichtungsmenü mit Untermenüs. Das Spiel wartet, bis du speicherst. ",
                     "Welcome to the accessibility mod for Sky Force Reloaded, version " + Version + ". " +
                     "This is the setup menu with submenus. The game waits until you save. ") +
-                    MenuKeys + L.T(" Später öffnest du dieses Menü jederzeit mit F11.", " You can open this menu at any time with F11.");
+                    MenuKeys + L.T(" Auf der Hauptebene wählst du, ob der Mod das Dauerfeuer des Spiels einschaltet; voreingestellt ist ja. Später öffnest du dieses Menü jederzeit mit F11 oder indem du den rechten Stick eine Sekunde hältst.",
+                                   " On the main level you choose whether the mod turns on the game's autofire; the default is yes. Later you can open this menu at any time with F11 or by holding the right stick for a second.");
             }
         }
 
@@ -57,10 +69,14 @@ namespace SkyForceAccess
                 if (Settings.Current != null && Settings.Current.MenuVersion >= 2)
                 {
                     return L.T(
-                        "Mod-Menü. Neu in Version " + Version + ": Unter Erleichterungen gibt es den Autopiloten beim Navigator. Er ist an: " +
-                        "Bestätigst du den Navigator, fliegt das Schiff selbst zum Ziel. Bewegst du den linken Stick, steuerst du wieder selbst. ",
-                        "Mod menu. New in version " + Version + ": under Assists there is the autopilot for the navigator. It is on: " +
-                        "when you confirm the navigator, the ship flies to the target by itself. Move the left stick to steer yourself again. ") + MenuKeys;
+                        "Mod-Menü. Neu in Version " + Version + ": Die Erleichterungen sind jetzt einzelne Schalter: Unverwundbar, Halber Schaden und neu Nicht sterben; " +
+                        "deine bisherige Wahl ist übernommen. Neu sind der Autopilot beim Navigator, eine eigene Lautstärke für jede Tongruppe, " +
+                        "die Steuerungsansage beim ersten Flug und auf der Hauptebene, und das Mod-Menü öffnet jetzt auch, wenn du den rechten Stick eine Sekunde hältst. " +
+                        "Auf der Hauptebene schaltet Spieleinstellungen für den Mod anpassen das Dauerfeuer des Spiels ein; es ist an, du kannst es vor dem Speichern ausschalten. ",
+                        "Mod menu. New in version " + Version + ": the assists are now separate switches: Invulnerable, Half damage and the new Never die; " +
+                        "your previous choice has been kept. New are the navigator autopilot, a separate volume for each tone group, " +
+                        "the controls announcement on the first flight and on the main level, and the mod menu now also opens when you hold the right stick for a second. " +
+                        "On the main level, Adjust game settings for the mod turns on the game's autofire; it is on, you can turn it off before saving. ") + MenuKeys;
                 }
                 return L.T(
                     "Mod-Menü. Neu in Version " + Version + ": Das Menü hat jetzt Untermenüs. Neu sind die Erleichterungen Schutz vor Schaden und Spielgeschwindigkeit, " +
@@ -91,7 +107,7 @@ namespace SkyForceAccess
                     "Strg F8: Peilziel der Dauer-Peiltöne wechseln. " +
                     "F9: letzte Ansage wiederholen. " +
                     "F10 oder Strg: Sprache stoppen. " +
-                    "F11: Mod-Menü. " +
+                    "F11 oder rechten Stick halten: Mod-Menü. " +
                     "Strg F12: Bildschirm ins Protokoll schreiben, für Fehlerberichte. " +
                     "Im Mod-Menü kannst du außerdem einen Stick-Knopf zum Stoppen der Sprache wählen.",
                     "Mod keys. " +
@@ -108,7 +124,7 @@ namespace SkyForceAccess
                     "Control F8: change the target of the continuous guide tones. " +
                     "F9: repeat the last announcement. " +
                     "F10 or Control: stop speech. " +
-                    "F11: mod menu. " +
+                    "F11 or hold the right stick: mod menu. " +
                     "Control F12: write the screen to the log, for bug reports. " +
                     "In the mod menu you can also choose a stick button to stop speech.");
             }

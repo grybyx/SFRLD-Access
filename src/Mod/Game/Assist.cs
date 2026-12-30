@@ -65,37 +65,76 @@ namespace SkyForceAccess
             }
         }
 
-        /// <summary>Harmony-Prefix: dmg ist der Schaden (Parametername im Spiel). Halb = halber Schaden, unverwundbar = kein Schaden.</summary>
-        private static void DamagePrefix(Player __instance, ref float dmg)
+        /// <summary>
+        /// Harmony-Prefix vor Player.TakeDamage(dmg, Position, fEnergyShieldPenetration, ...). Jede Erleichterung
+        /// wirkt fuer sich: unverwundbar = kein Schaden; halber Schaden = dmg halbiert; nicht sterben = die Energie
+        /// faellt nie unter 1 Prozent. Das Spiel zieht dmg (bei aktivem Energieschild dmg mal Durchdringung) vom
+        /// Schild ab und zerstoert das Schiff bei 0 oder weniger.
+        /// </summary>
+        private static void DamagePrefix(Player __instance, ref float dmg, float fEnergyShieldPenetration)
         {
             try
             {
                 Settings s = S;
-                if (s == null || s.DamageProtection <= 0 || dmg <= 0f) return;
+                if (s == null || dmg <= 0f) return;
+                if (!s.Invulnerable && !s.HalfDamage && !s.NeverDie) return;
+                bool own = __instance != null && __instance == Player.singleton;
                 float before = dmg;
-                dmg = s.DamageProtection == 1 ? dmg * 0.5f : 0f;
-                if (s.DamageProtection == 2 && __instance != null && __instance == Player.singleton)
+                if (s.Invulnerable)
                 {
-                    // Treffer trotzdem hoerbar machen, sonst merkt man nicht, dass man getroffen wurde
-                    _prevented++;
-                    if (s.DamageTone && Now - _lastHitTone > 0.25f)
+                    dmg = 0f;
+                    if (own)
                     {
-                        _lastHitTone = Now;
-                        Speech.Tone(260f, 70f, 0f, 0.45f, Tones.Square, 200f, 0f);
+                        // Treffer trotzdem hoerbar machen, sonst merkt man nicht, dass man getroffen wurde
+                        _prevented++;
+                        if (s.DamageTone && Now - _lastHitTone > 0.25f)
+                        {
+                            _lastHitTone = Now;
+                            Tones.BlockedHit();
+                        }
+                        if (_prevented <= 3 || _prevented % 50 == 0) Log.Write("Schaden abgefangen (" + _prevented + "): " + before.ToString("0.##", System.Globalization.CultureInfo.InvariantCulture));
+                        if (s.ProtectionCountsHits) ReportHitToGame(__instance);
                     }
-                    if (_prevented <= 3 || _prevented % 50 == 0) Log.Write("Schaden abgefangen (" + _prevented + "): " + before.ToString("0.##", System.Globalization.CultureInfo.InvariantCulture));
-                    if (s.ProtectionCountsHits) ReportHitToGame(__instance);
+                    return;
+                }
+                if (s.HalfDamage) dmg *= 0.5f;
+                if (s.NeverDie && __instance != null)
+                {
+                    float shield = __instance.Shield;
+                    float max = __instance.CurrentMaxShield;
+                    float floor = Mathf.Max(0.01f * max, 0.001f);
+                    float factor = 1f;
+                    if (R.Get<bool>(__instance, "m_bEnergyShieldEnabled", false) && fEnergyShieldPenetration > 0f) factor = fEnergyShieldPenetration;
+                    if (shield - dmg * factor <= floor)
+                    {
+                        float allowed = Mathf.Max(0f, shield - floor) / factor;
+                        if (allowed < dmg)
+                        {
+                            dmg = allowed;
+                            if (own)
+                            {
+                                _saved++;
+                                if (_saved <= 3 || _saved % 25 == 0) Log.Write("Nicht sterben: Treffer abgefangen (" + _saved + "), Energie bleibt bei 1 Prozent.");
+                                if (s.DamageTone && Now - _lastHitTone > 0.25f)
+                                {
+                                    _lastHitTone = Now;
+                                    Tones.BlockedHit();
+                                }
+                            }
+                        }
+                    }
                 }
             }
             catch { }
         }
+
+        private static int _saved;
 
         // ------------------------------------------------------------------ Autopilot
 
         private static FieldInfo _fJoyInput;
         private static FieldInfo _fByJoystick;
         private static bool _apApplied;
-        private static bool _apUserLogged;
         private static float _apLog;
         // Achsen-Selbstpruefung: bewegt sich das Schiff entgegen der Lenkrichtung, wird die Achse umgedreht
         private static float _flipX = 1f, _flipY = 1f;
@@ -124,18 +163,30 @@ namespace SkyForceAccess
             _chkVp = vp; _chkV = v; _chkTime = Now;
         }
 
-        /// <summary>Spieler steuert selbst (Stick, Steuerkreuz, Pfeiltasten): dann hat er Vorrang.</summary>
+        private static int _apSerial = -1;
+        private static bool _apArmed;        // Stick war nach dem Bestaetigen einmal neutral
+        private static bool _apCancelled;    // eigene Stick-Bewegung hat den Autopiloten fuer diese Fuehrung beendet
+
+        /// <summary>Spieler steuert selbst (Stick ueber 0,45, Steuerkreuz, Pfeiltasten).</summary>
         private static bool UserSteering()
         {
-            if (Mathf.Abs(Pad.LX) > 0.3f || Mathf.Abs(Pad.LY) > 0.3f) return true;
+            if (Mathf.Abs(Pad.LX) > 0.45f || Mathf.Abs(Pad.LY) > 0.45f) return true;
             if (Pad.Held(Pad.Up) || Pad.Held(Pad.Down) || Pad.Held(Pad.Left) || Pad.Held(Pad.Right)) return true;
             return Input.GetKey(KeyCode.LeftArrow) || Input.GetKey(KeyCode.RightArrow) || Input.GetKey(KeyCode.UpArrow) || Input.GetKey(KeyCode.DownArrow);
+        }
+
+        /// <summary>Stick und Richtungstasten in Ruhe (fuer den Start des Autopiloten).</summary>
+        private static bool StickNeutral()
+        {
+            return Mathf.Abs(Pad.LX) < 0.25f && Mathf.Abs(Pad.LY) < 0.25f && !UserSteering();
         }
 
         /// <summary>
         /// Harmony-Prefix vor Player.UpdateFlying: Waehrend der Navigator fuehrt, setzt der Autopilot die
         /// Stick-Eingabe des Schiffs (m_vLastJoystickInput), so wie das Spiel sie vom Controller bekaeme.
-        /// Danach wird sie wieder auf null gesetzt, sonst triebe das Schiff weiter.
+        /// Er startet erst, wenn der Stick nach dem Bestaetigen einmal neutral war, und endet fuer diese Fuehrung
+        /// bei jeder eigenen Stick-Bewegung (die Toene fuehren weiter). Danach wird die Eingabe auf null gesetzt,
+        /// sonst triebe das Schiff weiter.
         /// </summary>
         private static void FlyPrefix(Player __instance)
         {
@@ -143,17 +194,28 @@ namespace SkyForceAccess
             {
                 if (__instance == null || __instance != Player.singleton) return;
                 Settings s = S;
-                Vector2 v;
-                bool want = s != null && s.Autopilot && Beacon.AutopilotWanted(out v) && !ModPause.IsOn;
-                if (!want) v = Vector2.zero;
-                if (want && UserSteering())
+                Vector2 v = Vector2.zero;
+                bool want = s != null && s.Autopilot && !ModPause.IsOn && Beacon.AutopilotWanted(out v);
+                if (want && Beacon.NavSerial != _apSerial)
                 {
-                    // eigene Eingabe des Spielers laeuft ueber das Spiel; nicht ueberschreiben
-                    if (!_apUserLogged) { _apUserLogged = true; Log.Write("Autopilot pausiert: Spieler steuert selbst."); }
-                    _apApplied = false;
+                    _apSerial = Beacon.NavSerial;
+                    _apArmed = false;
+                    _apCancelled = false;
+                }
+                if (want && !_apArmed)
+                {
+                    if (StickNeutral()) _apArmed = true;
+                    else want = false;
+                }
+                if (want && !_apCancelled && UserSteering())
+                {
+                    _apCancelled = true;
+                    _apApplied = false;   // die Eingabe des Spielers laeuft ueber das Spiel; nicht ueberschreiben
+                    Log.Write("Autopilot beendet: Spieler steuert selbst.");
+                    Speech.Say(L.T("Autopilot aus, du steuerst. Die Töne führen weiter.", "Autopilot off, you are steering. The tones keep guiding you."), true);
                     return;
                 }
-                _apUserLogged = false;
+                if (_apCancelled) want = false;
                 if (want)
                 {
                     _fByJoystick.SetValue(__instance, true);
@@ -198,31 +260,17 @@ namespace SkyForceAccess
             if (_prevented <= 3) Log.Write("Abgefangener Treffer ans Spiel gemeldet (zählt für Missionen).");
         }
 
-        public static string ProtectionName(int v)
-        {
-            if (v == 1) return L.T("halber Schaden", "half damage");
-            if (v == 2) return L.T("unverwundbar", "invulnerable");
-            return L.T("aus", "off");
-        }
-
-        public static string[] ProtectionNames
-        {
-            get { return new[] { ProtectionName(0), ProtectionName(1), ProtectionName(2) }; }
-        }
-
-        /// <summary>Kurzer Text fuer F5 und das Startprotokoll; leer, wenn keine Erleichterung an ist.</summary>
+        /// <summary>Kurzer Text fuer F5 und den Levelstart; leer, wenn keine Erleichterung an ist.</summary>
         public static string ActiveText()
         {
             Settings s = S;
             if (s == null) return string.Empty;
-            string t = string.Empty;
-            if (s.DamageProtection > 0) t = L.T("Schutz: ", "Protection: ") + ProtectionName(s.DamageProtection);
-            if (s.GameSpeed < 100)
-            {
-                if (t.Length > 0) t += ", ";
-                t += L.T("Spieltempo ", "game speed ") + Texts.Num(s.GameSpeed) + L.T(" Prozent", " percent");
-            }
-            return t;
+            System.Collections.Generic.List<string> l = new System.Collections.Generic.List<string>();
+            if (s.Invulnerable) l.Add(L.T("unverwundbar", "invulnerable"));
+            if (s.HalfDamage) l.Add(L.T("halber Schaden", "half damage"));
+            if (s.NeverDie) l.Add(L.T("nicht sterben", "never die"));
+            if (s.GameSpeed < 100) l.Add(L.T("Spieltempo ", "game speed ") + Texts.Num(s.GameSpeed) + L.T(" Prozent", " percent"));
+            return string.Join(", ", l.ToArray());
         }
 
         // ------------------------------------------------------------------ jeden Frame
@@ -249,7 +297,7 @@ namespace SkyForceAccess
             float ts = Time.timeScale;
             bool ours = _speedSet > 0f && Mathf.Abs(ts - _speedSet) < 0.0001f;
             float want = S.GameSpeed >= 100 ? 1f : Mathf.Clamp(S.GameSpeed, 50, 100) / 100f;
-            bool active = GameState.InStage && !ModMenu.IsOpen && !ModPause.IsOn;
+            bool active = GameState.InStage && !ModMenu.IsOpen && !ModPause.IsOn && !Controls.Active;
             if (active && want < 0.999f)
             {
                 if (Mathf.Abs(ts - 1f) < 0.0001f || (ours && Mathf.Abs(want - _speedSet) > 0.0001f))
@@ -258,7 +306,7 @@ namespace SkyForceAccess
                     _speedSet = want;
                 }
             }
-            else if (ours && !ModMenu.IsOpen && !ModPause.IsOn)
+            else if (ours && !ModMenu.IsOpen && !ModPause.IsOn && !Controls.Active)
             {
                 Time.timeScale = 1f;
                 _speedSet = 0f;

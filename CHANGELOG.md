@@ -3,6 +3,20 @@
 All versions were developed together with a blind player, version by version, based on his test logs.
 German details for every version are in the release ZIP (`LIESMICH.txt`).
 
+## 1.1.0 – 2026-12-30
+
+- Ready to use: the release contains the compiled mod and speech server, built with Mono against the game's own assemblies. `mod_install.bat` only cleans up files of older versions and checks the installation.
+- Fix: 1.0.0 did not compile (unassigned variable in the autopilot code).
+- Assists are separate switches that can be combined: Invulnerable, Half damage, new Never die (energy never drops below 1 percent). The old choice is converted once.
+- Autopilot starts only when the stick is at rest after confirming and ends for that target at any own steering; the tones keep guiding.
+- Own volume (0–200 %) for each tone group: guide tones, navigator, events, warnings, edge noise, kill tone, menu clicks.
+- Controls announcement on the first flight (game paused, continue with any key, R3/F9 repeats), main-level entry "Announce controls", F1 includes it. Setting: off / only the first time / at every game start.
+- Hold R3 for about a second to open the mod menu (configurable); holding it in the menu saves and closes.
+- "Adjust game settings for the mod" (on): turns on the game's autofire for controller and keyboard, restores the original values when switched off.
+- Menu: F1/Y on a submenu lists its entries; going back says "Main menu".
+- First log line contains version, date and game version.
+- README is one bilingual file, English first.
+
 ## 1.0.0 – 2026-11-27
 
 - First public release on GitHub.

@@ -18,6 +18,33 @@ namespace SkyForceAccess
         /// <summary>Mittelton der Peiltoene: Ziel auf gleicher Hoehe wie das Schiff.</summary>
         public const float Center = 660f;
 
+        // ------------------------------------------------------------------ Lautstaerke je Tongruppe
+
+        private static float _g = 1f;
+
+        /// <summary>Lautstaerke der Tongruppe in Prozent (0 bis 200) fuer die folgenden Toene.</summary>
+        private static void Group(int percent)
+        {
+            _g = Math.Max(0, Math.Min(200, percent)) / 100f;
+        }
+
+        private static void T(float freq, float ms, float pan, float vol, int wave)
+        {
+            Speech.Tone(freq, ms, pan, vol * _g, wave);
+        }
+
+        private static void T(float freq, float ms, float pan, float vol, int wave, float endFreq, float delayMs)
+        {
+            Speech.Tone(freq, ms, pan, vol * _g, wave, endFreq, delayMs);
+        }
+
+        /// <summary>Treffer abgefangen (Erleichterung unverwundbar): etwas heller als der Schadenston.</summary>
+        public static void BlockedHit()
+        {
+            Group(Settings.Current == null ? 100 : Settings.Current.VolWarnings);
+            T(260f, 70f, 0f, 0.45f, Square, 200f, 0f);
+        }
+
         public static float Semi(float baseFreq, float semitones)
         {
             return baseFreq * (float)Math.Pow(2.0, semitones / 12.0);
@@ -25,49 +52,57 @@ namespace SkyForceAccess
 
         public static void MenuClick()
         {
-            Speech.Tone(1000f, 12f, 0f, 0.35f, Sine);
+            Group(Settings.Current == null ? 100 : Settings.Current.VolMenu);
+            T(1000f, 12f, 0f, 0.35f, Sine);
         }
 
         public static void MenuEdge()
         {
-            Speech.Tone(300f, 40f, 0f, 0.4f, Triangle);
+            Group(Settings.Current == null ? 100 : Settings.Current.VolMenu);
+            T(300f, 40f, 0f, 0.4f, Triangle);
         }
 
         public static void Damage(float pan)
         {
-            Speech.Tone(180f, 150f, pan, 0.8f, Square, 120f, 0f);
+            Group(Settings.Current == null ? 100 : Settings.Current.VolWarnings);
+            T(180f, 150f, pan, 0.8f, Square, 120f, 0f);
         }
 
         public static void Heal()
         {
-            Speech.Tone(500f, 180f, 0f, 0.6f, Sine, 900f, 0f);
+            Group(Settings.Current == null ? 100 : Settings.Current.VolEvents);
+            T(500f, 180f, 0f, 0.6f, Sine, 900f, 0f);
         }
 
         /// <summary>Tiefer Doppelpuls: Energie kritisch.</summary>
         public static void Critical()
         {
-            Speech.Tone(110f, 140f, 0f, 1.0f, Sine);
-            Speech.Tone(110f, 140f, 0f, 1.0f, Sine, 110f, 230f);
+            Group(Settings.Current == null ? 100 : Settings.Current.VolWarnings);
+            T(110f, 140f, 0f, 1.0f, Sine);
+            T(110f, 140f, 0f, 1.0f, Sine, 110f, 230f);
         }
 
         /// <summary>Powerup eingesammelt: steigender Zweiklang.</summary>
         public static void Collected(float pan)
         {
-            Speech.Tone(784f, 70f, pan, 0.7f, Sine);
-            Speech.Tone(1175f, 110f, pan, 0.7f, Sine, 1175f, 70f);
+            Group(Settings.Current == null ? 100 : Settings.Current.VolEvents);
+            T(784f, 70f, pan, 0.7f, Sine);
+            T(1175f, 110f, pan, 0.7f, Sine, 1175f, 70f);
         }
 
         public static void PowerupAppears(float pan, float semitones)
         {
+            Group(Settings.Current == null ? 100 : Settings.Current.VolEvents);
             float f = Semi(Center, semitones);
-            Speech.Tone(f, 60f, pan, 0.6f, Triangle, f * 1.5f, 0f);
+            T(f, 60f, pan, 0.6f, Triangle, f * 1.5f, 0f);
         }
 
         public static void GlowingAppears(float pan, float semitones)
         {
+            Group(Settings.Current == null ? 100 : Settings.Current.VolEvents);
             float f = Semi(Center * 2f, semitones);
-            Speech.Tone(f, 300f, pan, 0.8f, Bell);
-            Speech.Tone(f * 1.25f, 300f, pan, 0.6f, Bell, f * 1.25f, 120f);
+            T(f, 300f, pan, 0.8f, Bell);
+            T(f * 1.25f, 300f, pan, 0.6f, Bell, f * 1.25f, 120f);
         }
 
         /// <summary>
@@ -77,84 +112,96 @@ namespace SkyForceAccess
         /// </summary>
         public static void NavGuide(int kind, float pan, float vertical, bool onTarget)
         {
+            Group(Settings.Current == null ? 100 : Settings.Current.VolNavigator);
             float f = Center;
             int wave = kind == 1 ? Sine : (kind == 4 ? Sine : Triangle);
             if (kind == 4) f = Center * 1.5f;
             if (onTarget)
             {
-                Speech.Tone(f * 2f, 70f, pan, 0.6f, Sine);
-                Speech.Tone(f * 3f, 70f, pan, 0.45f, Sine, f * 3f, 80f);
+                T(f * 2f, 70f, pan, 0.6f, Sine);
+                T(f * 3f, 70f, pan, 0.45f, Sine, f * 3f, 80f);
                 return;
             }
             float end = f * (float)Math.Pow(2.0, vertical);
-            Speech.Tone(f, 120f, pan, 0.8f, wave, end, 0f);
+            T(f, 120f, pan, 0.8f, wave, end, 0f);
         }
 
         /// <summary>Navigator: kurzer weicher Doppelton, Ziel noch nicht im Bild (kommt von oben).</summary>
         public static void NavigatorAhead(float pan)
         {
-            Speech.Tone(Semi(Center, 14f), 70f, pan, 0.5f, Sine, Semi(Center, 9f), 0f);
+            Group(Settings.Current == null ? 100 : Settings.Current.VolNavigator);
+            T(Semi(Center, 14f), 70f, pan, 0.5f, Sine, Semi(Center, 9f), 0f);
         }
 
         public static void HumanAppears(float pan, float semitones)
         {
+            Group(Settings.Current == null ? 100 : Settings.Current.VolEvents);
             float f = Semi(Center, semitones);
-            Speech.Tone(f, 50f, pan, 0.6f, Sine);
-            Speech.Tone(f, 50f, pan, 0.6f, Sine, f, 90f);
-            Speech.Tone(f, 50f, pan, 0.6f, Sine, f, 180f);
+            T(f, 50f, pan, 0.6f, Sine);
+            T(f, 50f, pan, 0.6f, Sine, f, 90f);
+            T(f, 50f, pan, 0.6f, Sine, f, 180f);
         }
 
         public static void HumanSaved()
         {
-            Speech.Tone(523f, 160f, 0f, 0.7f, Sine, 1046f, 0f);
-            Speech.Tone(1568f, 160f, 0f, 0.6f, Sine, 1568f, 150f);
+            Group(Settings.Current == null ? 100 : Settings.Current.VolEvents);
+            T(523f, 160f, 0f, 0.7f, Sine, 1046f, 0f);
+            T(1568f, 160f, 0f, 0.6f, Sine, 1568f, 150f);
         }
 
         public static void HumanLost()
         {
-            Speech.Tone(500f, 350f, 0f, 0.6f, Triangle, 220f, 0f);
+            Group(Settings.Current == null ? 100 : Settings.Current.VolEvents);
+            T(500f, 350f, 0f, 0.6f, Triangle, 220f, 0f);
         }
 
         /// <summary>Rettung laeuft: Tonhoehe steigt mit dem Fortschritt.</summary>
         public static void RescueProgress(float progress01)
         {
+            Group(Settings.Current == null ? 100 : Settings.Current.VolEvents);
             float f = 400f + 800f * Math.Max(0f, Math.Min(1f, progress01));
-            Speech.Tone(f, 45f, 0f, 0.45f, Sine);
+            T(f, 45f, 0f, 0.45f, Sine);
         }
 
         /// <summary>Rettung unterbrochen, Schiff zu weit weg.</summary>
         public static void RescueOutOfRange(float pan)
         {
-            Speech.Tone(700f, 120f, pan, 0.55f, Triangle, 450f, 0f);
+            Group(Settings.Current == null ? 100 : Settings.Current.VolEvents);
+            T(700f, 120f, pan, 0.55f, Triangle, 450f, 0f);
         }
 
         public static void BossAppears()
         {
-            Speech.Tone(220f, 400f, 0f, 0.7f, Square, 110f, 0f);
+            Group(Settings.Current == null ? 100 : Settings.Current.VolEvents);
+            T(220f, 400f, 0f, 0.7f, Square, 110f, 0f);
         }
 
         public static void BossKilled()
         {
-            Speech.Tone(392f, 120f, 0f, 0.7f, Sine);
-            Speech.Tone(523f, 120f, 0f, 0.7f, Sine, 523f, 120f);
-            Speech.Tone(784f, 260f, 0f, 0.7f, Sine, 784f, 240f);
+            Group(Settings.Current == null ? 100 : Settings.Current.VolEvents);
+            T(392f, 120f, 0f, 0.7f, Sine);
+            T(523f, 120f, 0f, 0.7f, Sine, 523f, 120f);
+            T(784f, 260f, 0f, 0.7f, Sine, 784f, 240f);
         }
 
         public static void MissionDone()
         {
-            Speech.Tone(660f, 90f, 0f, 0.6f, Sine);
-            Speech.Tone(990f, 140f, 0f, 0.6f, Sine, 990f, 90f);
+            Group(Settings.Current == null ? 100 : Settings.Current.VolEvents);
+            T(660f, 90f, 0f, 0.6f, Sine);
+            T(990f, 140f, 0f, 0.6f, Sine, 990f, 90f);
         }
 
         public static void MissionFailed()
         {
-            Speech.Tone(440f, 120f, 0f, 0.6f, Triangle);
-            Speech.Tone(330f, 200f, 0f, 0.6f, Triangle, 330f, 120f);
+            Group(Settings.Current == null ? 100 : Settings.Current.VolEvents);
+            T(440f, 120f, 0f, 0.6f, Triangle);
+            T(330f, 200f, 0f, 0.6f, Triangle, 330f, 120f);
         }
 
         public static void ShipDestroyed()
         {
-            Speech.Tone(400f, 600f, 0f, 0.8f, Noise, 80f, 0f);
+            Group(Settings.Current == null ? 100 : Settings.Current.VolWarnings);
+            T(400f, 600f, 0f, 0.8f, Noise, 80f, 0f);
         }
 
         /// <summary>
@@ -163,52 +210,55 @@ namespace SkyForceAccess
         /// </summary>
         public static void Beacon(int kind, float pan, float semitones, bool aligned, bool reference)
         {
+            Group(Settings.Current == null ? 100 : Settings.Current.VolBeacon);
             if (reference)
             {
-                Speech.Tone(Center, 25f, 0f, 0.25f, Sine);
+                T(Center, 25f, 0f, 0.25f, Sine);
             }
             float delay = reference ? 70f : 0f;
             float f = Semi(Center, semitones);
             switch (kind)
             {
                 case 1:
-                    Speech.Tone(f, 45f, pan, 0.75f, Sine, f, delay);
-                    Speech.Tone(f, 45f, pan, 0.75f, Sine, f, delay + 75f);
+                    T(f, 45f, pan, 0.75f, Sine, f, delay);
+                    T(f, 45f, pan, 0.75f, Sine, f, delay + 75f);
                     break;
                 case 2:
-                    Speech.Tone(f * 0.5f, 90f, pan, 0.45f, Square, f * 0.5f, delay);
+                    T(f * 0.5f, 90f, pan, 0.45f, Square, f * 0.5f, delay);
                     break;
                 case 3:
-                    Speech.Tone(f * 1.5f, 25f, pan, 0.4f, Sine, f * 1.5f, delay);
+                    T(f * 1.5f, 25f, pan, 0.4f, Sine, f * 1.5f, delay);
                     break;
                 case 4:
                     // leuchtendes Flugzeug: heller Glockenton eine Oktave ueber dem Mittelton
-                    Speech.Tone(f * 2f, 260f, pan, 0.8f, Bell, f * 2f, delay);
+                    T(f * 2f, 260f, pan, 0.8f, Bell, f * 2f, delay);
                     break;
                 default:
-                    Speech.Tone(f, 60f, pan, 0.75f, Triangle, f, delay);
+                    T(f, 60f, pan, 0.75f, Triangle, f, delay);
                     break;
             }
             if (aligned)
             {
                 // heller Zusatzton eine Oktave darueber: "jetzt mittig"
-                Speech.Tone(f * 2f, 40f, pan, 0.45f, Sine, f * 2f, delay + 20f);
+                T(f * 2f, 40f, pan, 0.45f, Sine, f * 2f, delay + 20f);
             }
         }
             /// <summary>Schiff stoesst an den Bildschirmrand. side: 0 links, 1 rechts, 2 oben, 3 unten.</summary>
         public static void Edge(int side)
         {
+            Group(Settings.Current == null ? 100 : Settings.Current.VolEdge);
             float pan = side == 0 ? -1f : (side == 1 ? 1f : 0f);
             float f = side == 2 ? 3200f : (side == 3 ? 500f : 1500f);
-            Speech.Tone(f, 70f, pan, 0.5f, Noise);
+            T(f, 70f, pan, 0.5f, Noise);
         }
 
         /// <summary>Gegner abgeschossen: kurzer fallender Dreiton von der Seite des Gegners.</summary>
         public static void Kill(float pan)
         {
-            Speech.Tone(1568f, 30f, pan, 0.3f, Sine);
-            Speech.Tone(1175f, 30f, pan, 0.3f, Sine, 1175f, 35f);
-            Speech.Tone(784f, 45f, pan, 0.3f, Sine, 784f, 70f);
+            Group(Settings.Current == null ? 100 : Settings.Current.VolKill);
+            T(1568f, 30f, pan, 0.3f, Sine);
+            T(1175f, 30f, pan, 0.3f, Sine, 1175f, 35f);
+            T(784f, 45f, pan, 0.3f, Sine, 784f, 70f);
         }
 
         /// <summary>Ein Ton mit Erklaerung, fuer den Tontest im Mod-Menue.</summary>
@@ -278,6 +328,8 @@ namespace SkyForceAccess
                 delegate { HumanLost(); }));
             l.Add(new Sample("Schaden, dein Schiff wurde getroffen.", "Damage, your ship was hit.", 0.3f,
                 delegate { Damage(0f); }));
+            l.Add(new Sample("Abgefangener Treffer, mit den Erleichterungen Unverwundbar oder Nicht sterben.", "Blocked hit, with the assists Invulnerable or Never die.", 0.2f,
+                delegate { BlockedHit(); }));
             l.Add(new Sample("Energie steigt, Reparatur.", "Energy rises, repair.", 0.3f,
                 delegate { Heal(); }));
             l.Add(new Sample("Energie kritisch, kommt alle zweieinhalb Sekunden.", "Energy critical, repeats every two and a half seconds.", 0.5f,

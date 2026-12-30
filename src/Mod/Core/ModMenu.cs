@@ -138,6 +138,7 @@ namespace SkyForceAccess
         private static float _oldTimeScale = 1f;
         private static bool _blockedInput;
         private static bool _firstStartMode;
+        private static float _openedAt;
 
         // Ton zum Eintrag, sobald die Sprache ruhig ist
         private static Action _pendingSample;
@@ -180,6 +181,14 @@ namespace SkyForceAccess
             return new ActionItem(L.T("Zurück", "Back"),
                 L.T("Zurück zur Hauptebene. Gleiche Wirkung wie B oder die Rücktaste.", "Back to the main level. Same as B or Backspace."),
                 delegate { Leave(); });
+        }
+
+        /// <summary>Lautstaerke einer Tongruppe, 0 bis 200 Prozent; jede Aenderung spielt den Ton der Gruppe.</summary>
+        private static void V(SubMenu m, string name, string help, Func<int> get, Action<int> set, Action sample)
+        {
+            Number n = new Number(name, help, 0, 200, 10, Pct, get, set, delegate(int v) { if (sample != null) sample(); });
+            n.Sample = sample;
+            m.Children.Add(n);
         }
 
         private static Toggle T(SubMenu m, string name, string help, Func<bool> get, Action<bool> set, Action sample)
@@ -248,6 +257,10 @@ namespace SkyForceAccess
             T(read, L.T("Funksprüche vorlesen", "Read radio messages"),
                 L.T("Liest die Sprechblasen der Funkerin und der Endgegner vor.", "Reads the speech bubbles of the radio operator and the bosses."),
                 delegate { return S.ReadRadio; }, delegate(bool b) { S.ReadRadio = b; }, null);
+            read.Children.Add(new Choice(L.T("Steuerung zu Beginn ansagen", "Announce the controls at the start"),
+                L.T("Beim Beginn des ersten Flugs hält der Mod das Spiel an und sagt Flugrichtung, Steuerrichtung und die Tasten des Spiels an. Weiter mit einer beliebigen Taste. Nur beim ersten Mal ist voreingestellt; bei jedem Spielstart heißt: beim ersten Flug nach jedem Start des Spiels. Jederzeit abrufbar im Mod-Menü über Steuerung ansagen und mit F1.",
+                    "When your first flight begins, the mod pauses the game and announces the flight direction, the main steering direction and the game's buttons. Continue with any key. Only the first time is the default; at every game start means: on the first flight after each start of the game. Available any time in the mod menu under Announce controls, and with F1."),
+                delegate { return Texts.ControlsAnnounceModes; }, delegate { return S.ControlsAnnounce; }, delegate(int i) { S.ControlsAnnounce = i; }));
             read.Children.Add(Back());
             Root.Add(read);
 
@@ -258,6 +271,12 @@ namespace SkyForceAccess
                 L.T("Ein wiederholter Ton führt zum nächsten Ziel. Links und rechts hörst du in Stereo. Höher bedeutet: Ziel liegt oberhalb deines Schiffs, tiefer: unterhalb. Ist der Ton mittig und auf der Mitteltonhöhe, kommt ein heller Zusatzton: jetzt einsammeln. Je schneller der Ton, desto näher. Der Navigator auf F8 und am Controller funktioniert auch, wenn die Dauer-Peiltöne aus sind. Schnelltaste F6.",
                     "A repeating tone leads you to the nearest target. Left and right are in stereo. Higher means the target is above your ship, lower means below. When the tone is centred and at the middle pitch, a bright extra tone plays: collect now. The faster the tone, the closer. The navigator on F8 and the controller also works when the continuous guide tones are off. Shortcut F6."),
                 delegate { return S.BeaconEnabled; }, delegate(bool b) { S.BeaconEnabled = b; }, delegate { Tones.Beacon(0, 0f, 0f, true, false); });
+            V(guide, L.T("Lautstärke der Peiltöne", "Volume of the guide tones"),
+                L.T("Lautstärke der Dauer-Peiltöne, 0 bis 200 Prozent, zusätzlich zur Lautstärke aller Töne.", "Volume of the continuous guide tones, 0 to 200 percent, on top of the volume of all tones."),
+                delegate { return S.VolBeacon; }, delegate(int v) { S.VolBeacon = v; }, delegate { Tones.Beacon(0, 0f, 0f, true, false); });
+            V(guide, L.T("Lautstärke des Navigators", "Volume of the navigator"),
+                L.T("Lautstärke der Führungstöne des Navigators, 0 bis 200 Prozent.", "Volume of the navigator's guiding tones, 0 to 200 percent."),
+                delegate { return S.VolNavigator; }, delegate(int v) { S.VolNavigator = v; }, delegate { Tones.NavGuide(1, 0f, 0.7f, false); });
             guide.Children.Add(new Choice(L.T("Peilziel", "Guide target"),
                 L.T("Ziel der Dauer-Peiltöne. Automatisch wählt das nächste Powerup, den nächsten Astronauten oder das nächste leuchtende Flugzeug. Strg F8 wechselt im Spiel.", "Target of the continuous guide tones. Automatic picks the nearest power-up, astronaut or glowing plane. Control F8 changes it in game."),
                 delegate { return Texts.BeaconModes; }, delegate { return S.BeaconMode; }, delegate(int i) { S.BeaconMode = i; }));
@@ -284,6 +303,9 @@ namespace SkyForceAccess
                 L.T("Drückst du in eine Richtung und dein Schiff kommt nicht weiter, weil es am Bildschirmrand steht, rauscht es kurz von dieser Seite. Oberer Rand hell, unterer Rand dumpf. Reagiert nur, wenn du selbst steuerst.",
                     "When you push in a direction and your ship cannot move further because it is at the edge of the screen, a short noise plays from that side. Top edge bright, bottom edge dull. Only reacts to your own steering."),
                 delegate { return S.EdgeNoise; }, delegate(bool b) { S.EdgeNoise = b; }, delegate { Tones.Edge(0); });
+            V(guide, L.T("Lautstärke Rand-Rauschen", "Volume of the edge noise"),
+                L.T("Lautstärke des Rand-Rauschens, 0 bis 200 Prozent.", "Volume of the edge noise, 0 to 200 percent."),
+                delegate { return S.VolEdge; }, delegate(int v) { S.VolEdge = v; }, delegate { Tones.Edge(0); });
             guide.Children.Add(new ActionItem(L.T("Peiltöne vorspielen", "Play the guide tones"),
                 L.T("Spielt die Peiltöne mit Erklärung vor: mittig, links, rechts, oben, unten, eingesammelt und die Töne des Navigators.", "Plays the guide tones with explanations: centred, left, right, above, below, collected and the navigator tones."),
                 delegate { Beacon.StartDemo(); }));
@@ -296,6 +318,9 @@ namespace SkyForceAccess
             T(flight, L.T("Neue Powerups und Astronauten ansagen", "Announce new power-ups and astronauts"),
                 L.T("Sagt kurz an, wenn ein Powerup, ein Astronaut oder ein leuchtendes Flugzeug auftaucht, mit Richtung.", "Briefly announces when a power-up, astronaut or glowing plane appears, with direction."),
                 delegate { return S.AnnounceAppear; }, delegate(bool b) { S.AnnounceAppear = b; }, delegate { Tones.PowerupAppears(0f, 0f); });
+            V(flight, L.T("Lautstärke der Ereignistöne", "Volume of the event tones"),
+                L.T("Lautstärke der Töne für Erscheinen, Einsammeln, Rettung, Endgegner und Missionen, 0 bis 200 Prozent.", "Volume of the tones for appearing, collecting, rescue, bosses and missions, 0 to 200 percent."),
+                delegate { return S.VolEvents; }, delegate(int v) { S.VolEvents = v; }, delegate { Tones.Collected(0f); });
             T(flight, L.T("Eingesammeltes ansagen", "Announce collected items"),
                 L.T("Sagt an, welches Powerup oder welche Karte du eingesammelt hast.", "Announces which power-up or card you collected."),
                 delegate { return S.AnnounceCollected; }, delegate(bool b) { S.AnnounceCollected = b; }, delegate { Tones.Collected(0f); });
@@ -305,6 +330,9 @@ namespace SkyForceAccess
             T(flight, L.T("Warnung bei kritischer Energie", "Critical energy warning"),
                 L.T("Tiefer Doppelpuls alle zweieinhalb Sekunden, wenn die Energie deines Schiffs niedrig ist.", "Low double pulse every two and a half seconds when your ship's energy is low."),
                 delegate { return S.EnergyWarning; }, delegate(bool b) { S.EnergyWarning = b; }, delegate { Tones.Critical(); });
+            V(flight, L.T("Lautstärke der Warntöne", "Volume of the warning tones"),
+                L.T("Lautstärke von kritischer Energie, Schaden, abgefangenen Treffern und Schiff zerstört, 0 bis 200 Prozent.", "Volume of critical energy, damage, blocked hits and ship destroyed, 0 to 200 percent."),
+                delegate { return S.VolWarnings; }, delegate(int v) { S.VolWarnings = v; }, delegate { Tones.Damage(0f); });
             flight.Children.Add(new Number(L.T("Schwelle für kritische Energie", "Critical energy threshold"),
                 L.T("Ab wie viel Prozent Energie gewarnt wird.", "Below which energy percentage the warning starts."),
                 10, 60, 5, Pct,
@@ -315,6 +343,9 @@ namespace SkyForceAccess
             T(flight, L.T("Ton bei Abschuss", "Tone for each kill"),
                 L.T("Kurzer fallender Dreiton von der Seite des Gegners, wenn ein Gegner abgeschossen ist. Im dichten Kampf kann das viel werden, deshalb standardmäßig aus.", "Short falling three-note tone from the enemy's side when an enemy is shot down. Can get busy in heavy combat, so it is off by default."),
                 delegate { return S.KillTone; }, delegate(bool b) { S.KillTone = b; }, delegate { Tones.Kill(0f); });
+            V(flight, L.T("Lautstärke Abschuss-Ton", "Volume of the kill tone"),
+                L.T("Lautstärke des Abschuss-Tons, 0 bis 200 Prozent.", "Volume of the kill tone, 0 to 200 percent."),
+                delegate { return S.VolKill; }, delegate(int v) { S.VolKill = v; }, delegate { Tones.Kill(0f); });
             T(flight, L.T("Endgegner ansagen", "Announce bosses"),
                 L.T("Ansage, wenn ein Endgegner erscheint, bei drei Viertel, halber und einem Viertel Lebensenergie, und wenn er besiegt ist.", "Announces when a boss appears, at three quarters, half and one quarter health, and when it is defeated."),
                 delegate { return S.BossAnnounce; }, delegate(bool b) { S.BossAnnounce = b; }, delegate { Tones.BossAppears(); });
@@ -327,11 +358,14 @@ namespace SkyForceAccess
             // --- Toene und Lautstaerke
             SubMenu tones = new SubMenu(L.T("Töne und Lautstärke", "Tones and volume"),
                 L.T("Lautstärke der Töne, Töne lernen und der Tontest.", "Tone volume, learning the tones and the tone test."));
-            Number vol = new Number(L.T("Lautstärke der Töne", "Tone volume"),
-                L.T("Lautstärke aller Mod-Töne in Prozent. Jede Änderung spielt einen Beispielton.", "Volume of all mod tones in percent. Each change plays a sample tone."),
-                0, 150, 10, Pct,
+            Number vol = new Number(L.T("Lautstärke aller Töne", "Volume of all tones"),
+                L.T("Lautstärke aller Mod-Töne in Prozent. Jede Tongruppe hat zusätzlich ihre eigene Lautstärke bei ihrem Schalter. Jede Änderung spielt einen Beispielton.", "Volume of all mod tones in percent. Each tone group also has its own volume next to its switch. Each change plays a sample tone."),
+                0, 200, 10, Pct,
                 delegate { return S.ToneVolume; }, delegate(int v) { S.ToneVolume = v; }, delegate(int v) { Tones.Beacon(0, 0f, 0f, true, false); });
             tones.Children.Add(vol);
+            V(tones, L.T("Lautstärke der Menü-Klicks", "Volume of the menu clicks"),
+                L.T("Lautstärke der Klicks beim Blättern in diesem Menü, 0 bis 200 Prozent.", "Volume of the clicks when moving in this menu, 0 to 200 percent."),
+                delegate { return S.VolMenu; }, delegate(int v) { S.VolMenu = v; }, delegate { Tones.MenuClick(); });
             T(tones, L.T("Töne im Menü vorspielen", "Play tones in this menu"),
                 L.T("Gehört zu einem Eintrag ein Ton, spielt das Menü ihn nach der Ansage vor, sobald die Stimme fertig ist. So lernst du die Töne beim Einstellen.", "When an entry has a tone, the menu plays it after the announcement, once the voice has finished. That way you learn the tones while setting up."),
                 delegate { return S.MenuSamples; }, delegate(bool b) { S.MenuSamples = b; }, null);
@@ -358,6 +392,10 @@ namespace SkyForceAccess
             AddPadChoice(pad, L.T("Status ansagen mit", "Announce status with"),
                 L.T("Welcher Stick-Knopf Energie, Sterne und Astronauten ansagt, wie F5.", "Which stick button announces energy, stars and astronauts, like F5."),
                 delegate { return S.PadStatusButton; }, delegate(int i) { S.PadStatusButton = i; });
+            pad.Children.Add(new Choice(L.T("Mod-Menü öffnen mit", "Open the mod menu with"),
+                L.T("Welcher Stick-Knopf, eine knappe Sekunde gehalten, dieses Menü öffnet, wie F11. Voreingestellt ist den rechten Stick halten, R3. Kurz gedrückt behält der Knopf seine übrigen Funktionen. Den linken Stick lange halten bricht auch eine Navigation ab. Im Menü speichert Start und schließt.",
+                    "Which stick button, held for almost a second, opens this menu, like F11. The default is holding the right stick, R3. A short press keeps the button's other functions. Holding the left stick also cancels a navigation. In the menu, Start saves and closes."),
+                delegate { return Texts.PadHoldButtons; }, delegate { return S.PadMenuButton; }, delegate(int i) { S.PadMenuButton = i; }));
             AddPadChoice(pad, L.T("Sprache stoppen mit", "Stop speech with"),
                 L.T("Welcher Stick-Knopf die laufende Ansage abbricht, wie Strg. Wirkt auch in diesem Menü.", "Which stick button cancels the current announcement, like Control. Also works in this menu."),
                 delegate { return S.PadStopSpeech; }, delegate(int i) { S.PadStopSpeech = i; });
@@ -366,19 +404,26 @@ namespace SkyForceAccess
 
             // --- Erleichterungen
             SubMenu assist = new SubMenu(L.T("Erleichterungen", "Assists"),
-                L.T("Bewusst wählbare Erleichterungen, standardmäßig aus: Schutz vor Schaden und langsameres Spieltempo. Sind sie an, sagt der Mod das beim Levelstart und in F5.", "Optional assists, off by default: protection from damage and a slower game speed. When they are on, the mod says so at the start of a stage and in F5."));
-            Choice prot = new Choice(L.T("Schutz vor Schaden", "Damage protection"),
-                L.T("Aus: normales Spiel. Halber Schaden: jeder Treffer kostet nur halb so viel Energie. Unverwundbar: Treffer kosten keine Energie mehr; ein kurzer Ton zeigt trotzdem, dass du getroffen wurdest. Gegner bleiben wie gewohnt besiegbar. Ob das Spiel Missionen oder Bestenlisten dann anders wertet, ist noch nicht geprüft.",
-                    "Off: normal game. Half damage: every hit costs only half as much energy. Invulnerable: hits no longer cost energy; a short tone still tells you that you were hit. Enemies can be defeated as usual. Whether the game rates missions or leaderboards differently then has not been checked yet."),
-                delegate { return Assist.ProtectionNames; }, delegate { return S.DamageProtection; }, delegate(int i) { S.DamageProtection = i; });
-            assist.Children.Add(prot);
+                L.T("Bewusst wählbare Erleichterungen, jede für sich, standardmäßig aus: unverwundbar, halber Schaden, nicht sterben und langsameres Spieltempo. Sind sie an, sagt der Mod das beim Levelstart und in F5.", "Optional assists, each on its own, off by default: invulnerable, half damage, never die and a slower game speed. When they are on, the mod says so at the start of a stage and in F5."));
+            T(assist, L.T("Unverwundbar", "Invulnerable"),
+                L.T("Treffer kosten keine Energie. Ein kurzer, etwas hellerer Ton zeigt trotzdem, dass du getroffen wurdest. Gegner bleiben besiegbar. Lässt sich mit allen anderen Erleichterungen kombinieren.",
+                    "Hits cost no energy. A short, slightly brighter tone still tells you that you were hit. Enemies can still be defeated. Can be combined with all other assists."),
+                delegate { return S.Invulnerable; }, delegate(bool b) { S.Invulnerable = b; }, delegate { Tones.BlockedHit(); });
+            T(assist, L.T("Halber Schaden", "Half damage"),
+                L.T("Jeder Treffer kostet nur halb so viel Energie. Ist Unverwundbar auch an, wirkt Unverwundbar; dieser Schalter behält trotzdem seinen Wert.",
+                    "Every hit costs only half as much energy. If Invulnerable is also on, Invulnerable applies; this switch still keeps its value."),
+                delegate { return S.HalfDamage; }, delegate(bool b) { S.HalfDamage = b; }, null);
+            T(assist, L.T("Nicht sterben", "Never die"),
+                L.T("Die Energie deines Schiffs fällt nie unter 1 Prozent. Du wirst normal getroffen und hörst die Warnung bei kritischer Energie, aber das Schiff wird nicht zerstört.",
+                    "Your ship's energy never drops below 1 percent. You take hits as usual and hear the critical energy warning, but the ship is not destroyed."),
+                delegate { return S.NeverDie; }, delegate(bool b) { S.NeverDie = b; }, null);
             T(assist, L.T("Abgefangene Treffer zählen für Missionen", "Blocked hits count for missions"),
-                L.T("An: Bei unverwundbar meldet der Mod jeden abgefangenen Treffer trotzdem ans Spiel. Die Mission Überlebe unverletzt und der Bonus Keine Beschädigung werden dann ehrlich gewertet, wie ohne Schutz. Aus: Mit unverwundbar gelten diese Mission und der Bonus als erfüllt, auch wenn du getroffen wurdest.",
-                    "On: with invulnerable, the mod still reports every blocked hit to the game. The mission Survive unharmed and the No damage bonus are then rated honestly, as without protection. Off: with invulnerable, this mission and the bonus count as achieved even if you were hit."),
+                L.T("Gilt für Unverwundbar. An: Der Mod meldet jeden abgefangenen Treffer trotzdem ans Spiel. Die Mission Überlebe unverletzt und der Bonus Keine Beschädigung werden dann ehrlich gewertet, wie ohne Schutz. Aus: Mit unverwundbar gelten diese Mission und der Bonus als erfüllt, auch wenn du getroffen wurdest.",
+                    "Applies to Invulnerable. On: the mod still reports every blocked hit to the game. The mission Survive unharmed and the No damage bonus are then rated honestly, as without protection. Off: with invulnerable, this mission and the bonus count as achieved even if you were hit."),
                 delegate { return S.ProtectionCountsHits; }, delegate(bool b) { S.ProtectionCountsHits = b; }, null);
             T(assist, L.T("Autopilot beim Navigator", "Autopilot with the navigator"),
-                L.T("An: Wenn du den Navigator bestätigst, fliegt das Schiff selbst zum gewählten Ziel und bleibt bei einem Astronauten, bis er gerettet ist. Bei leuchtenden Flugzeugen richtet es sich darunter aus, schießen musst du selbst. Sobald du den linken Stick, das Steuerkreuz oder die Pfeiltasten bewegst, steuerst du wieder selbst. Ist das Ziel erreicht oder die Navigation abgebrochen, gibt der Autopilot die Steuerung zurück. Aus: Der Navigator führt nur mit Tönen.",
-                    "On: when you confirm the navigator, the ship flies to the chosen target by itself and stays over an astronaut until it is rescued. With glowing planes it lines up below them; you still have to shoot. As soon as you move the left stick, the D-pad or the arrow keys, you steer yourself again. When the target is reached or navigation is cancelled, the autopilot hands control back. Off: the navigator only guides with tones."),
+                L.T("An: Wenn du den Navigator bestätigst, fliegt das Schiff selbst zum gewählten Ziel und bleibt bei einem Astronauten, bis er gerettet ist. Bei leuchtenden Flugzeugen richtet es sich darunter aus, schießen musst du selbst. Er startet, sobald der Stick nach dem Bestätigen in Ruhe ist. Bewegst du danach den linken Stick, das Steuerkreuz oder die Pfeiltasten, ist der Autopilot für dieses Ziel aus und die Töne führen weiter. Ist das Ziel erreicht oder die Navigation abgebrochen, gibt der Autopilot die Steuerung zurück. Aus: Der Navigator führt nur mit Tönen.",
+                    "On: when you confirm the navigator, the ship flies to the chosen target by itself and stays over an astronaut until it is rescued. With glowing planes it lines up below them; you still have to shoot. It starts once the stick is at rest after confirming. If you then move the left stick, the D-pad or the arrow keys, the autopilot is off for this target and the tones keep guiding you. When the target is reached or navigation is cancelled, the autopilot hands control back. Off: the navigator only guides with tones."),
                 delegate { return S.Autopilot; }, delegate(bool b) { S.Autopilot = b; }, null);
             assist.Children.Add(new Number(L.T("Spielgeschwindigkeit", "Game speed"),
                 L.T("Wie schnell das Spiel im Level läuft, von 50 bis 100 Prozent. Weniger gibt dir mehr Zeit zum Ausweichen und Zielen. Menüs bleiben normal schnell.",
@@ -402,7 +447,14 @@ namespace SkyForceAccess
             adv.Children.Add(Back());
             Root.Add(adv);
 
-            // --- Pflicht-Eintraege, Speichern, Verwerfen
+            // --- Spieleinstellungen, Steuerung, Pflicht-Eintraege, Speichern, Verwerfen
+            Root.Add(new Toggle(L.T("Spieleinstellungen für den Mod anpassen", "Adjust game settings for the mod"),
+                L.T("An: Der Mod schaltet im Spiel das Dauerfeuer ein, für Controller und Tastatur. Dann schießt dein Schiff von selbst, du musst A nicht gedrückt halten. Die vorherigen Werte merkt sich der Mod. Aus: Er stellt sie wieder her. Änderst du das Dauerfeuer selbst in den Optionen des Spiels unter Steuerung, bleibt deine Wahl.",
+                    "On: the mod turns on autofire in the game, for controller and keyboard. Your ship then shoots by itself, you do not have to hold A. The mod remembers the previous values. Off: it restores them. If you change autofire yourself in the game's options under controls, your choice stays."),
+                delegate { return S.AdjustGameSettings; }, delegate(bool b) { S.AdjustGameSettings = b; }));
+            Root.Add(new ActionItem(L.T("Steuerung ansagen", "Announce controls"),
+                L.T("Sagt Flugrichtung, Steuerrichtung und die Tasten des Spiels an, dazu die wichtigsten Tasten des Mods.", "Announces the flight direction, the main steering direction and the game's buttons, plus the most important mod keys."),
+                delegate { _pendingSample = null; Speech.Say(Controls.Text(true), true); }));
             Root.Add(new ActionItem("Donation",
                 L.T("Öffnet die Spendenseite im Browser: buymeacoffee.com/blindretrogamer.", "Opens the donation page in the browser: buymeacoffee.com/blindretrogamer."),
                 delegate { OpenUrl(DonationUrl, L.T("die Spendenseite", "the donation page")); }));
@@ -515,6 +567,7 @@ namespace SkyForceAccess
             Build();
             _snapshot = S.Clone();
             _open = true;
+            _openedAt = Now;
             _firstStartMode = firstStart;
             _index = 0;
             _pendingSample = null;
@@ -582,7 +635,7 @@ namespace SkyForceAccess
             _index = ParentIndex[ParentIndex.Count - 1];
             ParentIndex.RemoveAt(ParentIndex.Count - 1);
             Tones.MenuClick();
-            Say(Describe(_index));
+            Say((Path.Count == 0 ? L.T("Hauptmenü. ", "Main menu. ") : Path[Path.Count - 1].Name + ". ") + Describe(_index));
         }
 
         private static string Describe(int i)
@@ -696,7 +749,7 @@ namespace SkyForceAccess
             bool activate = Keys.Down(KeyCode.Return) || Keys.Down(KeyCode.KeypadEnter) || Keys.Down(KeyCode.Space) || Pad.Pressed(Pad.A);
             bool help = Keys.Down(KeyCode.F1) || Pad.Pressed(Pad.Y);
             bool back = Keys.Down(KeyCode.Backspace) || Keys.Down(KeyCode.Escape) || Pad.Pressed(Pad.B);
-            bool save = Keys.Down(KeyCode.F11) || Pad.Pressed(Pad.Start);
+            bool save = Keys.Down(KeyCode.F11) || Pad.Pressed(Pad.Start) || (Plugin.PadLong(S.PadMenuButton) && Now - _openedAt > 0.5f);
             bool home = Keys.Down(KeyCode.Home);
             bool end = Keys.Down(KeyCode.End);
 
@@ -766,7 +819,16 @@ namespace SkyForceAccess
             if (help)
             {
                 _pendingSample = null;
-                Speech.Say(it.Help ?? it.Name, true);
+                string h = it.Help ?? it.Name;
+                SubMenu sm = it as SubMenu;
+                if (sm != null)
+                {
+                    // Hilfe auf einem Untermenue zaehlt seine Eintraege auf
+                    List<string> names = new List<string>();
+                    foreach (Item c in sm.Children) names.Add(c.Name);
+                    h += L.T(" Einträge: ", " Entries: ") + string.Join(", ", names.ToArray()) + ".";
+                }
+                Speech.Say(h, true);
             }
         }
 

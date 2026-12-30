@@ -51,6 +51,15 @@ namespace SkyForceAccess
         public bool MenuSamples = true;     // Toene im Mod-Menue nach der Ansage vorspielen
         public bool EdgeNoise = true;       // Rauschen, wenn das Schiff am Bildschirmrand anstoesst
 
+        // Lautstaerke je Tongruppe in Prozent (0 bis 200), zusaetzlich zur Gesamtlautstaerke ToneVolume
+        public int VolBeacon = 100;         // Dauer-Peiltoene
+        public int VolNavigator = 100;      // Fuehrungstoene des Navigators
+        public int VolEvents = 100;         // Ereignistoene: erscheint, eingesammelt, Rettung, Endgegner, Missionen
+        public int VolWarnings = 100;       // Schaden, kritische Energie, abgefangene Treffer, Schiff zerstoert
+        public int VolEdge = 100;           // Rand-Rauschen
+        public int VolKill = 100;           // Abschuss-Ton
+        public int VolMenu = 100;           // Klicks im Mod-Menue
+
         // Ansagen im Spiel
         public bool AnnounceAppear = true;
         public bool AnnounceCollected = true;
@@ -62,10 +71,14 @@ namespace SkyForceAccess
         public bool MissionAnnounce = true;
         public bool KillTone = false;       // kurzer fallender Dreiton bei jedem Abschuss
 
-        // Erleichterungen (standardmaessig aus)
-        public int DamageProtection = 0;    // 0 aus, 1 halber Schaden, 2 unverwundbar
-        public bool ProtectionCountsHits = true;
-        public bool Autopilot = true;       // Navigator steuert das Schiff selbst zum Ziel (eigene Stick-Eingabe hat Vorrang) // abgefangene Treffer zaehlen fuer Missionen wie ohne Schutz
+        // Erleichterungen (standardmaessig aus, jede fuer sich schaltbar)
+        public bool Invulnerable = false;   // Treffer kosten keine Energie
+        public bool HalfDamage = false;     // Treffer kosten halb so viel Energie
+        public bool NeverDie = false;       // Energie faellt nie unter 1 Prozent
+        public bool ProtectionCountsHits = true; // abgefangene Treffer zaehlen fuer Missionen wie ohne Schutz
+        public int AssistsVersion = 0;      // 1 = alte Auswahl DamageProtection in Einzelschalter uebernommen
+        public int DamageProtection = 0;    // nur noch zum Uebernehmen alter Einstellungen (0 aus, 1 halb, 2 unverwundbar)
+        public bool Autopilot = true;       // Navigator steuert das Schiff zum Ziel; eigene Stick-Bewegung beendet ihn
         public int GameSpeed = 100;         // Spielgeschwindigkeit in Prozent, 50 bis 100
 
         // Controller (0 aus, 1 linken Stick druecken, 2 rechten Stick druecken)
@@ -75,6 +88,17 @@ namespace SkyForceAccess
         public int PadNavSelect = 5;        // Ziel waehlen: 0 aus, 1 LB/RB, 2 LT/RT, 3 rechten Stick kippen, 4 View, 5 nur RB
         public int PadStopSpeech = 0;       // Sprache stoppen: 0 aus, 1 linken Stick druecken, 2 rechten Stick druecken
         public int ControlsVersion = 0;
+        public int PadMenuButton = 2;       // Mod-Menue: 0 aus, 1 linken Stick halten, 2 rechten Stick halten
+
+        // Steuerungsansage beim ersten Spielbeginn: 0 aus, 1 nur beim ersten Mal, 2 bei jedem Spielstart
+        public int ControlsAnnounce = 1;
+        public int ControlsShown = 0;       // Fassung der zuletzt gezeigten Steuerungsansage
+
+        // Spieleinstellungen, die dem Spieler helfen (Dauerfeuer)
+        public bool AdjustGameSettings = true;
+        public bool AutofireSet = false;    // der Mod hat das Dauerfeuer eingeschaltet
+        public int OrigAutofirePad = -1;    // Originalwerte vor dem Einschalten, -1 unbekannt
+        public int OrigAutofire = -1;
 
         public Settings Clone()
         {
@@ -157,8 +181,18 @@ namespace SkyForceAccess
                 Log.Write("Controller-Belegung umgestellt: RB wählt reihum, linken Stick drücken bestätigt.");
             }
             if (s.GameSpeed < 50 || s.GameSpeed > 100) s.GameSpeed = 100;
-            if (s.DamageProtection < 0 || s.DamageProtection > 2) s.DamageProtection = 0;
-            bool migrated = s.ControlsVersion != versionBefore;
+            bool assistsMigrated = false;
+            if (s.AssistsVersion < 1)
+            {
+                // ab 1.1.0: Erleichterungen als Einzelschalter statt Auswahl aus / halb / unverwundbar
+                if (s.DamageProtection == 1) s.HalfDamage = true;
+                if (s.DamageProtection == 2) s.Invulnerable = true;
+                if (s.DamageProtection != 0) Log.Write("Erleichterung übernommen: " + (s.DamageProtection == 1 ? "halber Schaden" : "unverwundbar") + " ist jetzt ein eigener Schalter.");
+                s.DamageProtection = 0;
+                s.AssistsVersion = 1;
+                assistsMigrated = true;
+            }
+            bool migrated = s.ControlsVersion != versionBefore || assistsMigrated;
             Current = s;
             if (migrated) Save();
         }

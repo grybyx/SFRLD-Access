@@ -320,6 +320,12 @@ namespace SkyForceAccess
 
         // ------------------------------------------------------------------ Autopilot
 
+        /// <summary>Zaehlt jede gestartete Navigation; der Autopilot erkennt daran eine neue Fuehrung.</summary>
+        public static int NavSerial;
+
+        /// <summary>Eine Fuehrung des Navigators laeuft.</summary>
+        public static bool Navigating { get { return _navOn; } }
+
         private static Vector2 _apVec;
         private static float _apTime = -10f;
 
@@ -568,6 +574,7 @@ namespace SkyForceAccess
             }
             _navKind = kind;
             _navOn = true;
+            NavSerial++;
             _navNextTick = Now + 0.6f;
             _navHaveVp = false;
             _navVel = Vector2.zero;

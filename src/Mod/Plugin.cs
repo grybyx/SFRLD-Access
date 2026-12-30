@@ -36,7 +36,8 @@ namespace SkyForceAccess
             {
                 _folder = Path.GetDirectoryName(typeof(Plugin).Assembly.Location);
                 Log.Init(_folder);
-                Log.Write("SkyForceAccess " + Texts.Version + " startet. Unity " + Application.unityVersion + ", Ordner " + _folder);
+                Log.Write("SkyForceAccess " + Texts.Version + " startet " + DateTime.Now.ToString("yyyy-MM-dd", System.Globalization.CultureInfo.InvariantCulture) +
+                    ". Spiel " + SafeGameVersion() + ", Unity " + Application.unityVersion + ", Ordner " + _folder);
                 Settings.Load(_folder);
                 // Sprache schon vor der ersten Ansage festlegen: ausserhalb Deutschlands kein deutsches Menue
                 Language.InitFromSystem();
@@ -72,6 +73,7 @@ namespace SkyForceAccess
         {
             if (Settings.Current == null) return;
             Run("Pad", Pad.Update);
+            Run("Sticks", USticks);
             Run("Speech", Speech.Update);
             Run("Scheduler", Scheduler.Update);
             Run("Demo", Beacon.UpdateDemo);
@@ -100,6 +102,13 @@ namespace SkyForceAccess
                 Log.Write("Sprachserver hat sich nicht gemeldet.");
             }
 
+            if (Controls.Active)
+            {
+                Run("Controls", Controls.Update);
+                Run("Ducking", UDucking);
+                return;
+            }
+
             if (ModMenu.IsOpen)
             {
                 Run("ModMenu", ModMenu.Update);
@@ -119,6 +128,8 @@ namespace SkyForceAccess
             Run("Status", UStatus);
             Run("Beacon", UBeacon);
             Run("Assist", UAssist);
+            Run("Controls", Controls.Update);
+            Run("GameOptions", GameOptions.Update);
             Run("Ducking", UDucking);
         }
 
@@ -152,7 +163,7 @@ namespace SkyForceAccess
             if (s.CtrlStopsSpeech && Keys.CtrlPressedAlone()) Speech.Stop();
             if (PadButton(s.PadStopSpeech)) Speech.Stop();
 
-            if (Keys.Plain(KeyCode.F1)) Speech.Say(Texts.KeyHelp, true);
+            if (Keys.Plain(KeyCode.F1)) Speech.Say(Controls.Text(false) + Texts.KeyHelp, true);
             if (Keys.Plain(KeyCode.F2)) MenuReader.ReadScreen();
             if (Keys.Plain(KeyCode.F3)) MenuReader.Repeat();
             if (Keys.Plain(KeyCode.F4)) ModPause.Toggle();
@@ -172,30 +183,14 @@ namespace SkyForceAccess
 
             if (PadButton(s.PadBeaconButton)) ToggleBeacon();
             if (PadButton(s.PadStatusButton)) Status.Speak();
-            // Navigator-Knopf: kurz druecken = hinfuehren (oder Richtung ansagen), lange halten = abbrechen
-            int navMask = s.PadNavigatorButton == 1 ? Pad.LStick : (s.PadNavigatorButton == 2 ? Pad.RStick : 0);
-            if (navMask != 0)
+            // Navigator-Knopf: kurz druecken = hinfuehren (oder Richtung ansagen), lange halten = abbrechen.
+            // Mod-Menue-Knopf lange halten = Mod-Menue. Liegen beide auf demselben Knopf, bricht lang zuerst die Fuehrung ab.
+            if (PadLong(s.PadNavigatorButton) && (Beacon.Navigating || s.PadMenuButton != s.PadNavigatorButton)) Beacon.CancelNavigation();
+            else if (PadLong(s.PadMenuButton)) { ModMenu.Open(false); return; }
+            if (PadButton(s.PadNavigatorButton))
             {
-                float t = Time.realtimeSinceStartup;
-                if (Pad.Pressed(navMask))
-                {
-                    _navDown = t;
-                    _navLongDone = false;
-                }
-                else if (Pad.Held(navMask) && _navDown > 0f && !_navLongDone && t - _navDown > 0.8f)
-                {
-                    _navLongDone = true;
-                    Beacon.CancelNavigation();
-                }
-                else if (Pad.Released(navMask) && _navDown > 0f)
-                {
-                    if (!_navLongDone)
-                    {
-                        Beacon.Confirm();
-                        GameButtons.CheckConflict(s.PadNavigatorButton == 1 ? L.T("Linken Stick drücken", "Left stick press") : L.T("Rechten Stick drücken", "Right stick press"));
-                    }
-                    _navDown = 0f;
-                }
+                Beacon.Confirm();
+                GameButtons.CheckConflict(s.PadNavigatorButton == 1 ? L.T("Linken Stick drücken", "Left stick press") : L.T("Rechten Stick drücken", "Right stick press"));
             }
             int next = 0, prev = 0;
             string pair = null;
@@ -220,11 +215,55 @@ namespace SkyForceAccess
             }
         }
 
+        // ------------------------------------------------------------------ Stick-Knoepfe kurz und lang
+
+        private static readonly float[] _stickDown = new float[3];
+        private static readonly bool[] _stickLong = new bool[3];
+        private static readonly bool[] _stickShort = new bool[3];
+        private static readonly bool[] _stickLongNow = new bool[3];
+        private static readonly Action USticks = UpdateSticks;
+
+        /// <summary>
+        /// L3 (1) und R3 (2): kurz gedrueckt zaehlt erst beim Loslassen, lang ab 0,8 s Halten.
+        /// Lang: auf dem Menue-Knopf oeffnet es das Mod-Menue, auf dem Navigator-Knopf bricht es eine Fuehrung ab.
+        /// </summary>
+        private static void UpdateSticks()
+        {
+            float t = Time.realtimeSinceStartup;
+            for (int i = 1; i <= 2; i++)
+            {
+                int mask = i == 1 ? Pad.LStick : Pad.RStick;
+                _stickShort[i] = false;
+                _stickLongNow[i] = false;
+                if (Pad.Pressed(mask)) { _stickDown[i] = t; _stickLong[i] = false; }
+                else if (Pad.Held(mask) && _stickDown[i] > 0f && !_stickLong[i] && t - _stickDown[i] > 0.8f)
+                {
+                    _stickLong[i] = true;
+                    _stickLongNow[i] = true;
+                }
+                else if (Pad.Released(mask) && _stickDown[i] > 0f)
+                {
+                    if (!_stickLong[i]) _stickShort[i] = true;
+                    _stickDown[i] = 0f;
+                }
+            }
+        }
+
+        /// <summary>Kurzer Druck (beim Loslassen) auf den Stick-Knopf dieser Einstellung (1 L3, 2 R3).</summary>
         internal static bool PadButton(int setting)
         {
-            if (setting == 1) return Pad.Pressed(Pad.LStick);
-            if (setting == 2) return Pad.Pressed(Pad.RStick);
-            return false;
+            return (setting == 1 || setting == 2) && _stickShort[setting];
+        }
+
+        /// <summary>In diesem Takt wurde der Stick-Knopf dieser Einstellung 0,8 s lang gehalten.</summary>
+        internal static bool PadLong(int setting)
+        {
+            return (setting == 1 || setting == 2) && _stickLongNow[setting];
+        }
+
+        private static string SafeGameVersion()
+        {
+            try { return Application.version; } catch { return "?"; }
         }
 
         private static string ButtonName(int mask, string fallback)
@@ -236,8 +275,6 @@ namespace SkyForceAccess
             return fallback;
         }
 
-        private static float _navDown;
-        private static bool _navLongDone;
 
         private static void ToggleBeacon()
         {
